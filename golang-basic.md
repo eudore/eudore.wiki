@@ -68,7 +68,7 @@ go env命令可以显示go的环境变量。
 
 GOROOT指定go的安装目录，可以通过修改GOROOT和PATH两个环境变量实现go的版本切换。
 
-GOPATH是go包的存放目录，例如gopath文件在$GOPATH/src内,gomod文件在$GOPATH/pkh/mod内；如果GOPATH有多个目录（例如：`GOPATH="/root/go:/data/web/golang"`），gopath会在多个目录内依次搜寻包，但是goget的文件在第一个gpath内。
+GOPATH是go包的存放目录，例如gopath文件在$GOPATH/src内,gomod文件在$GOPATH/pkg/mod内；如果GOPATH有多个目录（例如：`GOPATH="/root/go:/data/web/golang"`），gopath会在多个目录内依次搜寻包，但是goget的文件在第一个gpath内。
 
 GOARCH和GOOS指定平台架构和操作系统，可以修改变量来编译其他平台下的程序，例如:`CGO_ENABLED=0 GOOS=linux go build`编译linux系统的的程序；`go tool dist list`命令可以显示go支持的平台。
 
@@ -88,9 +88,9 @@ go build编译代码成可执行文件，在gomod或者go1.13+中，build时会�
 
 go get xxx拉去一个包，可以使用-v参数显示过程，-u(update)更新一个包，会根据是否使用`GO111MODULE`环境变量判断是否为gopath、gomod。
 
-如果是gopath包存放的位置在$GOPATH/src中，如果是gomod包存放的位置在$GOPATH/pkh/mod内。
+如果是gopath包存放的位置在$GOPATH/src中，如果是gomod包存放的位置在$GOPATH/pkg/mod内。
 
-如果拉包超时等失败，需要配置代理，gopath配置系统代理，gomod配置goproxy即可。
+如果执行goget命令没有任何结果就是执行成功的，默认只有出现错误的时候才会显示错误，可以使用参数-v可以显示过程，如果拉包超时等失败，需要配置代理，gopath配置系统代理，gomod配置goproxy即可。
 
 goproxy文档: [goproxy.io](https://goproxy.io)、[goproxy.cn](https://goproxy.cn)
 

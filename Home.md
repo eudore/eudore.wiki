@@ -1,8 +1,10 @@
-Welcome to the eudore wiki!
-
 # golang http of eudore
 
-- 1.0 [http](1.0-http)
+Welcome to the eudore wiki!
+
+本文档记录go web从http协议到框架相关内容。
+
+- 1.0 http
 	- 1.1 [http protocol](1.1-http-protocol)
 	- 1.2 [http with https](1.2-http-https)
 	- 1.3 http with http2
@@ -12,13 +14,14 @@ Welcome to the eudore wiki!
 	- 1.7 [http csrf](1.7-http-csrf)
 	- 1.8 [http post data](1.8-http-post-data)
 	- 1.9 [http server detail](1.9-http-server-detail)
-	- 1.10 [http security](1.10-http-security.md)
+	- 1.10 [http security](1.10-http-security)
 
 - 2.0 nethttp library
-	- 2.1 nethttp client
+	- 2.1 nethttp request
 	- 2.2 nethttp server
-	- 2.3 nethttp request
+	- 2.3 nethttp client
 	- 2.4 [nethttp server source](2.5-nethttp-server-source)
+	- 2.5 [nethttp awesome]
 
 - 3.0 [frame of nethttp](3.0-frame-of-nethttp)
 	- 3.1 [frame of golang http](3.1-frame-of-golang-http)
@@ -36,10 +39,12 @@ Welcome to the eudore wiki!
 	- 4.7 [eudore handler](4.7-eudore-handler)
 	- 4.8 [eudore controller](4.8-eudore-controller)
 
-- 6.0 [golang basic](6.0-golang-basic)
-	- 6.1 [golang signal](6.1-golang-signal)
-	- 6.2 golang server
-	- 6.3 [golang godoc](6.3-golang-godoc)
+- 6 golang
+	- [golang basic](6-golang-basic)
+	- [golang godoc](6-golang-godoc)
+	- [golang signal](6-golang-signal)
+	- golang server
+	- golang http server
 
 [http协议简单实现](../../tree/master/component/server/simple/),简单实现的一个http服务端和客户端
 

@@ -17,11 +17,11 @@ Welcome to the eudore wiki!
 	- 1.10 [http security](1.10-http-security)
 
 - 2.0 nethttp library
-	- 2.1 nethttp request
-	- 2.2 nethttp server
+	- 2.1 [nethttp request](2.1-nethttp-request)
+	- 2.2 [nethttp server](2.2-nethttp-server)
 	- 2.3 nethttp client
 	- 2.4 [nethttp server source](2.5-nethttp-server-source)
-	- 2.5 [nethttp awesome]
+	- 2.5 [nethttp awesome](2.5-nethttp-awesome)
 
 - 3.0 [frame of nethttp](3.0-frame-of-nethttp)
 	- 3.1 [frame of golang http](3.1-frame-of-golang-http)
@@ -45,6 +45,8 @@ Welcome to the eudore wiki!
 	- [golang signal](6-golang-signal)
 	- golang server
 	- golang http server
+
+# 未整合
 
 [http协议简单实现](../../tree/master/component/server/simple/),简单实现的一个http服务端和客户端
 

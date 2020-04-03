@@ -76,13 +76,15 @@ GOARCH和GOOS指定平台架构和操作系统，可以修改变量来编译其�
 
 ## run
 
-go run 命令一般用来运行一个go的main文件；如果目录下存在多个main文件，那么需要go run xxx指定文件即可。
+go run 命令一般用来运行一个go的main文件；需要go run xxx指定mian文件运行。
 
 **注意:go run会把可执行程序编译到系统临时目录然后执行，会导致相对路径文件无法找到，使用os.Chdir()改变目录或gobuild再运行解决**
 
 ## build
 
 go build编译代码成可执行文件，在gomod或者go1.13+中，build时会自动goget依赖。
+
+go build 有三种main参数空、文件、包，文件就指定一个mian文件编译，指定包就编译整个包里面全部的man文件，空就是相当于指定的包为当前目录。
 
 ## get
 

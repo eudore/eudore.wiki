@@ -43,6 +43,8 @@ Welcome to the eudore wiki!
 	- [golang basic](6-golang-basic)
 	- [golang godoc](6-golang-godoc)
 	- [golang signal](6-golang-signal)
+	- [golang reflect](6-golang-reflect.md)
+	- [golang type convert](6-golang-type-convert.md)
 	- golang server
 	- golang http server
 

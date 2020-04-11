@@ -15,6 +15,7 @@ Welcome to the eudore wiki!
 	- 1.8 [http post data](1.8-http-post-data)
 	- 1.9 [http server detail](1.9-http-server-detail)
 	- 1.10 [http security](1.10-http-security)
+	- 1.11 [http headers](1.11-http-headers)
 
 - 2.0 nethttp library
 	- 2.1 [nethttp request](2.1-nethttp-request)

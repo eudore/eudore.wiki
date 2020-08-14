@@ -40,7 +40,7 @@ godoc.org就是一个公开的godoc server地址，github.com/eudore/eudore是�
 
 例如最上边就是阅览器地址，下面就是这个包的godoc内容。
 
-![image](https://raw.githubusercontent.com/eudore/eudore/master/docs/resource/img/6-golang-godoc-1.png)
+![image](https://raw.githubusercontent.com/wiki/eudore/eudore/resource/img/6-golang-godoc-1.png)
 
 godoc目录结构为Overview、Index、Examples、Subdirectories。
 - Overview为介绍是定义在`package eudore`前面的注释内容，通常在doc.go里面。
@@ -50,6 +50,6 @@ godoc目录结构为Overview、Index、Examples、Subdirectories。
 
 例如eudore.App对象定义：
 
-![image](https://raw.githubusercontent.com/eudore/eudore/master/docs/resource/img/6-golang-godoc-2.png)
+![image](https://raw.githubusercontent.com/wiki/eudore/eudore/resource/img/6-golang-godoc-2.png)
 
 可以继续点击对象跳转到定义或者源码，godoc中链接都是蓝色文字可以跳转定义或源码。

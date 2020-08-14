@@ -303,7 +303,7 @@ Kind方法实现大致思路就是返回v.typ.kind。
 func (v Value) Kind() Kind
 ```
 
-**Interface 法思路就是返回v.ptr值转换成一个interface{}变量，这样就从reflect.Value重新转换会变量了。**
+**Interface 法思路就是返回v.ptr值转换成一个interface{}变量，这样就从reflect.Value重新转换成变量了。**
 
 ```golang
 // Interface returns v's current value as an interface{}.
@@ -322,7 +322,7 @@ func (v Value) Convert(t Type) Value
 
 Set 方法实现就是设置v.ptr=x.ptr，要求v和x的类型是一样的。
 
-**同时要这个Value是CanSet，如果将一个int转换成reflect.Value，函数传递的是一个值的副本，那么再对int设置新的值就无效了，CanSet返回就是false，需要传递\*int这样的指针类型才能有效设置**
+**同时要求这个Value是CanSet，如果将一个int转换成reflect.Value，函数传递的是一个值的副本，那么再对int设置新的值就无效了，CanSet返回就是false，需要传递\*int这样的指针类型才能有效设置**
 
 ```golang
 // Set assigns x to the value v. It panics if CanSet returns false. As in Go, x's value must be assignable to v's type.
@@ -348,7 +348,7 @@ func (v Value) Method(i int) Value
 
 ## 独有方法
 
-Len方法返回数据数据，注释说明要求是Array, Chan, Map, Slice, or String，前四个返回就是数据量，而String Kind返回字符串长度。
+Len方法返回数据数量，相当于内建函数`len()`，注释说明要求是Array, Chan, Map, Slice, or String，前四个返回就是数据量，而String Kind返回字符串长度。
 
 ```golang
 // It panics if v's Kind is not Array, Chan, Map, Slice, or String.

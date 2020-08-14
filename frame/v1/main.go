@@ -1,4 +1,3 @@
-```golang
 package main
 
 import (
@@ -23,11 +22,11 @@ type App struct {
 	Middlewares []MiddlewareFunc
 }
 
-// HandleFunc 请求处理函数
-type HandleFunc func(*Context)
+// HandlerFunc 请求处理函数
+type HandlerFunc func(*Context)
 
 // MiddlewareFunc 中间件函数
-type MiddlewareFunc func(HandleFunc) HandleFunc
+type MiddlewareFunc func(HandlerFunc) HandlerFunc
 
 // Config 保存App配置信息
 type Config interface {
@@ -43,8 +42,8 @@ type Logger interface {
 
 // Router 路由器接口
 type Router interface {
-	Match(string, string) HandleFunc
-	HandleFunc(string, string, HandleFunc)
+	Match(string, string) HandlerFunc
+	HandleFunc(string, string, HandlerFunc)
 }
 
 // Server 服务启动接口
@@ -72,9 +71,9 @@ type MyLogger struct {
 
 // MyRouter 基于map和遍历实现的简化路由器
 type MyRouter struct {
-	RoutesConst map[string]HandleFunc
+	RoutesConst map[string]HandlerFunc
 	RoutesPath  []string
-	RoutesFunc  []HandleFunc
+	RoutesFunc  []HandlerFunc
 }
 
 // MyServer 封装http.Server
@@ -149,7 +148,7 @@ func (l *MyLogger) Printf(format string, args ...interface{}) {
 }
 
 // Match 方法匹配一个Context的请求，实现Router接口。
-func (r *MyRouter) Match(method, path string) HandleFunc {
+func (r *MyRouter) Match(method, path string) HandlerFunc {
 	// 查找路由
 	path = method + path
 	h, ok := r.RoutesConst[path]
@@ -164,11 +163,10 @@ func (r *MyRouter) Match(method, path string) HandleFunc {
 	return Handle404
 }
 
-
-// RegisterFunc 方法注册路由处理函数，实现Router接口。
-func (r *MyRouter) HandleFunc(method string, path string, handle HandleFunc) {
+// HandleFunc 方法注册路由处理函数，实现Router接口。
+func (r *MyRouter) HandleFunc(method string, path string, handle HandlerFunc) {
 	if r.RoutesConst == nil {
-		r.RoutesConst = make(map[string]HandleFunc)
+		r.RoutesConst = make(map[string]HandlerFunc)
 	}
 	path = method + path
 	if path[len(path)-1] == '*' {
@@ -224,7 +222,7 @@ func (ctx *Context) WriteString(s string) {
 }
 
 // MiddlewareLoggerFunc 函数实现日志中间件函数。
-func MiddlewareLoggerFunc(h HandleFunc) HandleFunc {
+func MiddlewareLoggerFunc(h HandlerFunc) HandlerFunc {
 	return func(ctx *Context) {
 		ctx.Printf("%s %s %s", ctx.RemoteAddr(), ctx.Method(), ctx.Path())
 		h(ctx)
@@ -237,9 +235,8 @@ func main() {
 	app.HandleFunc("GET", "/hello", func(ctx *Context) {
 		ctx.WriteString("hello micro web")
 	})
-	app.HandleFunc("GET","/*",func(ctx *Context) {
+	app.HandleFunc("GET", "/*", func(ctx *Context) {
 		ctx.WriteString("hello mi222222cro web")
 	})
 	app.Run(":8080")
 }
-```

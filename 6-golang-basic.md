@@ -8,6 +8,8 @@
 
 在线文档：[https://godoc.org](https://godoc.org)
 
+go.dev：[https://go.dev/](https://go.dev/)
+
 github地址：[https://github.com/golang/go](https://github.com/golang/go)
 
 下载地址：[https://golang.org/dl](https://golang.org/dl)
@@ -84,7 +86,7 @@ go run 命令一般用来运行一个go的main文件；需要go run xxx指定mia
 
 go build编译代码成可执行文件，在gomod或者go1.13+中，build时会自动goget依赖。
 
-go build 有三种main参数空、文件、包，文件就指定一个mian文件编译，指定包就编译整个包里面全部的man文件，空就是相当于指定的包为当前目录。
+go build 有三种main参数空、文件、包，文件就指定一个或多个mian文件编译，指定包就编译整个包里面全部的man文件，空就是相当于指定的包为当前目录。
 
 ## get
 
@@ -103,23 +105,6 @@ godoc是golang自动生成文档的工具，根据代码的注释和代码组织
 `godoc xxxx`,显示一个包的文档。
 
 `godoc -http=:80`,80端口启动web文档服务，会显示goroot和gopath里面所有包的文档，相对一个本地的官网镜像服务。
-
-可以再阅览器控制台输入下列代码，可以统计这个包定义的函数和类型数量。
-
-```
-var func=0,type=0
-for(var i of document.getElementById('manual-nav').getElementsByTagName("a")) {
-    i = i.innerText
-    if(i.indexOf("func ") == 0 ){
-        func++
-    }
-    if(i.indexOf("type ") == 0 ){
-        type++
-    }
-}
-console.log("func num:", func)
-console.log("type num:", type)
-```
 
 [godoc](https://godoc.org)是一个godoc的在线运行版本，可以用来查看一些公开的包的godoc文档。
 
@@ -142,3 +127,11 @@ gotest文件名称为xxx_test.go格式，在gotest文件内，函数名称为`fu
 Test函数使用go test命令时会执行测试函数。
 
 Benchmark函数在使用go test -bench=.命令时执行benchmakr函数，进行压力测试。
+ 
+- benchmack go test使用benchmark测试可以显时每个功能的消耗的时间和内存，可以用来对比性能。
+- pprof go test支持-cpuprofiles输出cpu文件，然后转换成pprof函数调用关系图，可以清楚看到每部消耗多少资源
+- cover go test -cover使用-coverprofile参数输出覆盖测试文件，然后tool转换成覆盖描述文件，可以查看那些代码没有运行测试到。
+
+## list
+
+go list命令可以查看指定包的引用文件信息。

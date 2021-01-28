@@ -80,7 +80,7 @@ GOARCH和GOOS指定平台架构和操作系统，可以修改变量来编译其�
 
 go run 命令一般用来运行一个go的main文件；需要go run xxx指定mian文件运行。
 
-**注意:go run会把可执行程序编译到系统临时目录然后执行，会导致相对路径文件无法找到，使用os.Chdir()改变目录或gobuild再运行解决**
+**注意:go run会把可执行程序编译到系统临时目录然后执行，会导致相对路径文件无法找到，使用os.Chdir()改变目录或gobuild再运行解决,可以使用` fmt.Println(os.Getwd()) `输出当前目录**
 
 ## build
 

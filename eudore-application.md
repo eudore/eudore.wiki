@@ -9,7 +9,6 @@ app作为eudore框架的主体存在，拥有context.Context、Config、Logger�
 App对象定义：
 
 ```golang
-/*
 App 组合主要功能接口，本身仅实现简单的基本方法。
 
 组合各组件功能外实现下列功能：
@@ -21,18 +20,18 @@ App 组合主要功能接口，本身仅实现简单的基本方法。
 type App struct {
     context.Context    `alias:"context"`
     context.CancelFunc `alias:"cancelfunc"`
-    Config             `alias:"config"`
     Logger             `alias:"logger"`
+    Config             `alias:"config"`
+    Database           `alias:"database"`
+    Client             `alias:"client"`
     Server             `alias:"server"`
     Router             `alias:"router"`
-    Binder             `alias:"binder"`
-    Renderer           `alias:"renderer"`
-    Validater          `alias:"validater"`
     GetWarp            `alias:"getwarp"`
-    HandlerFuncs       `alias:"handlerfuncs"`
-    ContextPool        sync.Pool `alias:"contextpool"`
-    CancelError        error     `alias:"cancelerror"`
+    HandlerFuncs       HandlerFuncs `alias:"handlerfuncs"`
+    ContextPool        *sync.Pool   `alias:"contextpool"`
+    CancelError        error        `alias:"cancelerror"`
     cancelMutex        sync.Mutex
+    Values             []interface{}
 }
 ```
 

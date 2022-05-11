@@ -2,7 +2,7 @@
 
 **学习协议最好的方法就是抓包，参考[tools部分](#tools)的抓包方法。**
 
-http请求是一问一答的方式，发送一个请求返回一个对应的响应，本编主要讲解基础概念，一些实现细节见[http细节](http_detail_zh.md).
+http请求是一问一答的方式，发送一个请求返回一个对应的响应，本编主要讲解基础概念，一些实现细节见[http细节](1.9-http-server-detail).
 
 详细信息请查看[rfc2616][rfc2616][中文pdf][rfc2616cn]。
 
@@ -122,19 +122,31 @@ HTTP 幂等方法是指无论调用多少次都不会有不同结果的 HTTP 方
 
 HTTP 响应状态代码指示特定 HTTP 请求是否已成功完成。响应分为五类：信息响应，成功响应，重定向，客户端错误和服务器错误。
 
+[golang定义](https://pkg.go.dev/net/http#pkg-constants)
+
 [mozilla说明](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status)
 
 ### 信息响应
 
-10x只有两个状态码100（继续）和101（协议转换）
+10x两个较为常见状态码100（继续）和101（协议转换）
 
-100在请求发送时带有Expect: 100-continue这个header，那个客户端不会发送body，服务端在读取body时先返回100，才会继续读取body，然后返回响应。
+100 StatusContinue 在请求发送时带有Expect: 100-continue这个header，那个客户端不会发送body，服务端在读取body时先返回100，才会继续读取body，然后返回响应。
 
-101通常是在websocket协议握手使用，利用http的Upgrade机制，在服务端完成ws握手后，然后101告诉客户端转换协议。
+101 StatusSwitchingProtocols 通常是在websocket协议握手使用，利用http的Upgrade机制，在服务端完成ws握手后，然后101告诉客户端转换协议。
 
 ### 成功响应
 
-20x是表示响应成功，一般是200直接表示成功，其他状态码有些小的区别。
+20x是表示响应成功
+
+200 StatusOK 直接表示成功，其他状态码有些小的区别。
+
+201 StatusCreated 表示资源创建完成，在resetful中post创建对象后响应。
+
+202 StatusAccepted 表示服务端接受了请求，但没有立刻处理。
+
+204 StatusNoContent 表示没有响应body内容。
+
+206 StatusPartialContent 表示返回部分片段，在Range请求的时候会返回内容指定判断数据。
 
 ### 重定向
 
@@ -152,7 +164,7 @@ HTTP 响应状态代码指示特定 HTTP 请求是否已成功完成。响应分
 
 ## Header
 
-[全部Header详细信息](1.11-http-headers.md)
+[全部Header详细信息](1.11-http-headers)
 
 ## Simple
 

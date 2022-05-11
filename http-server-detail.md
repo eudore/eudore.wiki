@@ -118,11 +118,11 @@ func(w http.ResponseWriter, r *http.Request) {
 
 ## http跨域请求
 
-[Cors](1.6-http_cors)
+[Cors](1.6-http-cors)
 
 ## http cookie实现原理
 
-[Cookie](1.5-http_cookie)
+[Cookie](1.5-http-cookie)
 
 ## http重定向过程
 
@@ -134,7 +134,7 @@ func(w http.ResponseWriter, r *http.Request) {
 
 gzip是内容编码，重写Write方法封装一层gzip.Writer，将原始数据写入gzip.Writer，最后将gzip编码后的数据输出到http.ResponseWriter。
 
-## http 304响应
+## http-304响应
 
 参考标准库源码
 
@@ -144,14 +144,13 @@ gzip是内容编码，重写Write方法封装一层gzip.Writer，将原始数据
 
 ## websocket握手过程
 
-[Websocket Upgrade](1.4-http_websocket#Upgrade)
+[Websocket Upgrade](1.4-http-websocket#Upgrade)
 
 ## http2握手过程
 
 h2握手利用了tls的ALPN或NPN机制，如果想ws那样的握手就是h2c，基于http实现的http2，不是基于https。
 
 tls配置有一项NextProtos属性，用于tls的ALPN扩展，如果值是h2，在tls握手时就可以完成h2握手，客户端在tls握手时，发现APLPN扩展的值是h2，就自动服务端支持h2，然后客户端发送固定的请求行`PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`，服务端解析到就将http Connn转换成http2 Conn，然后安装h2协议开始操作链接。
-
 
 # 隧道代理 
 
@@ -169,3 +168,19 @@ Host: qq.com
 Accept: */*
 Proxy-Connection: Keep-Alive
 ```
+
+# Cache 
+
+使用http协议响应header `Cache-Control`控制缓存策略，具有4种值。
+- no-store  不使用缓存
+- no-cache  缓存但是请求从服务端验证，如果资源未变化返回[304](#http-304响应)，否则返回200和内容。
+- private   缓存，但是不允许代理缓存资源。
+- public    缓存且允许代理缓存资源。
+
+除此之外，还可以设置options，例如：`max-age=31536000`，设置缓存时间，在一定时间内不会向服务端发送请求。
+
+# Basic Auth
+
+服务端收到请求后，会拿取请求header `Authorization`,值一般为Basic+空格+base64用户密码 例如`Basic ZXVkb3JlOnBhc3M=`，解析base64拿到用户密码eudore:pass并验证。
+
+如果验证失败返回401和header `Www-Authenticate`,阅览器收到这个响应就会弹出系统输入框输入密码。

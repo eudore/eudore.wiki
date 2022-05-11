@@ -122,6 +122,8 @@ HTTP 幂等方法是指无论调用多少次都不会有不同结果的 HTTP 方
 
 ## Status 
 
+HTTP 响应状态代码指示特定 HTTP 请求是否已成功完成。响应分为五类：信息响应，成功响应，重定向，客户端错误和服务器错误。
+
 [全部Status详细信息](http-status)
 
 [golang定义](https://pkg.go.dev/net/http#pkg-constants)

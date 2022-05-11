@@ -44,4 +44,4 @@ https默认不发送Referer Header，需要在html head中添加meta标签来发
 
 SameSite是跨域cookie发送规则。
 
-在set-cookie时，添加SameSite=Strict，静止跨域发送cookie。
+在set-cookie时，添加SameSite=Strict，禁止跨域发送cookie。

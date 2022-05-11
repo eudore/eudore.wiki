@@ -1,3 +1,23 @@
+# ddoc
+
+通过大量无效请求占满服务端资源，使服务端无法正常对外服务。
+
+唯一的防范防范就是购买对应的ddos高防ip服务，由第三方做流量清洗，同时做好自身真实ip隐藏，防止攻击绕过高防直接攻击真实ip。
+
+# sql注入
+
+通过构建特殊的请求参数，服务端如果使用了sql拼接就可能运行特殊的sql。
+
+例如`"select * from user where name='"+name+"'"`
+
+正常值`name=eudore` 查询执行`"select * from user where name='eudore'"`
+
+特殊值`name=eudore;drop table user;` 查询执行`"select * from user where name='eudore;drop table user;'"`
+
+这只是最简单的例子，还要有一些特殊的编码方法。
+
+只要不拼接sql就不会出现sql注入漏洞，如果需要拼接一定需要值校验，不要相信客户端上传的任意数据；sql查询的值尽量使用sql占位符，sql驱动会将sql表达式和sql参数发送给服务端，由服务端解析占位符，所以mysql和postgres的占位符不同但是在不同编程语言中mysql的占位符都是一样。
+
 # XSS
 
 跨站脚本攻击
@@ -19,6 +39,10 @@ CSP设置禁止内联js和设置js加载来源，js等静态全部写入单独�
 webserver添加header或者html页面添加meta实现。
 
 `<meta http-equiv="Content-Security-Policy" content="script-src 'self'">`
+
+# CSRF
+
+[[http-csrf]]
 
 # Subresource Integrity (SRI)
 

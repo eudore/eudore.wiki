@@ -10,20 +10,20 @@ App对象定义：
 
 ```golang
 type App struct {
-    context.Context    `alias:"context"`
-    context.CancelFunc `alias:"cancelfunc"`
-    Logger             `alias:"logger"`
-    Config             `alias:"config"`
-    Database           `alias:"database"`
-    Client             `alias:"client"`
-    Server             `alias:"server"`
-    Router             `alias:"router"`
-    GetWarp            `alias:"getwarp"`
-    HandlerFuncs       HandlerFuncs `alias:"handlerfuncs"`
-    ContextPool        *sync.Pool   `alias:"contextpool"`
-    CancelError        error        `alias:"cancelerror"`
-    cancelMutex        sync.Mutex
-    Values             []interface{}
+	context.Context    `alias:"context"`
+	context.CancelFunc `alias:"cancelfunc"`
+	Logger             `alias:"logger"`
+	Config             `alias:"config"`
+	Database           `alias:"database"`
+	Client             `alias:"client"`
+	Server             `alias:"server"`
+	Router             `alias:"router"`
+	GetWarp            `alias:"getwarp"`
+	HandlerFuncs       HandlerFuncs `alias:"handlerfuncs"`
+	ContextPool        *sync.Pool   `alias:"contextpool"`
+	CancelError        error        `alias:"cancelerror"`
+	cancelMutex        sync.Mutex
+	Values             []interface{}
 }
 ```
 
@@ -31,28 +31,47 @@ App api列表：
 
 ```godoc
 type App
-    func NewApp() *App
-    func (app *App) AddMiddleware(hs ...interface{}) error
-    func (app *App) Err() error
-    func (app *App) Listen(addr string) error
-    func (app *App) ListenTLS(addr, key, cert string) error
-    func (app *App) Run() error
-    func (app *App) Serve(ln net.Listener)
-    func (app *App) ServeHTTP(w http.ResponseWriter, r *http.Request)
-    func (app *App) SetValue(key, val interface{})
-    func (app *App) Value(key interface{}) interface{}
+	func NewApp() *App
+	func (app *App) AddMiddleware(hs ...interface{}) error
+	func (app *App) Err() error
+	func (app *App) Listen(addr string) error
+	func (app *App) ListenTLS(addr, key, cert string) error
+	func (app *App) Run() error
+	func (app *App) Serve(ln net.Listener)
+	func (app *App) ServeHTTP(w http.ResponseWriter, r *http.Request)
+	func (app *App) SetValue(key, val interface{})
+	func (app *App) Value(key interface{}) interface{}
 ```
 
 ## 自定义扩展
 
-App对象组合全部对象，本身几乎不实现功能，组合获得各个组件的功能，App主要作为载体和实现最基础方法。
+App对象作为全部组件载体和实现最基础方法，通过组合其他对象实现功能，获得各个组件的功能，本身仅实现一些不适合又组件提供的功能。
+
+如果需要给App对象新增属性和方法，可以通过自定义MyApp组合eudore.App对象，这样调用自定义App对象可以获得新增的属性和方法。
+
+例如定义MyApp组合Config和Policys对象，创建的新的App对象就可以使用app.Config.Name方法直接读取一个配置属性，也可以使用app.Get("name")读取属性，类似思路也可以定义和调用自定义的新方法。
 
 ```go
-type MyApp struct{
-    *eudore.App
-    Config
-    Policys *policy.Policys
-    Tracing *trace.TracerProvider
+type MyApp struct {
+	*eudore.App
+	Config
+	Policys *policy.Policys
+}
+
+type Config struct {
+	Name string `json:"name" alias:"name"`
+}
+
+func NewApp() *MyApp {
+	conf := NewConfig()
+	app := &MyApp{
+		App:     eudore.NewApp(),
+		Config:  conf,
+		Policys: policy.NewPolicys(),
+	}
+	app.SetValue(eudore.ContextKeyConfig, eudore.NewConfigStd(conf))
+	app.SetValue(eudore.NewContextKey("policys"), app.Policys)
+	return
 }
 ```
 
@@ -64,18 +83,18 @@ type MyApp struct{
 
 ```go
 func NewApp() *App {
-    app := &App{}
-    app.GetWarp = NewGetWarpWithApp(app)
-    app.HandlerFuncs = HandlerFuncs{app.serveContext}
-    app.Context, app.CancelFunc = context.WithCancel(context.Background())
-    app.SetValue(ContextKeyLogger, NewLoggerStd(nil))
-    app.SetValue(ContextKeyConfig, NewConfigStd(nil))
-    app.SetValue(ContextKeyDatabase, NewDatabaseStd(nil))
-    app.SetValue(ContextKeyClient, NewClientStd(nil))
-    app.SetValue(ContextKeyServer, NewServerStd(nil))
-    app.SetValue(ContextKeyRouter, NewRouterStd(nil))
-    app.ContextPool = NewContextBasePool(app)
-    return app
+	app := &App{}
+	app.GetWarp = NewGetWarpWithApp(app)
+	app.HandlerFuncs = HandlerFuncs{app.serveContext}
+	app.Context, app.CancelFunc = context.WithCancel(context.Background())
+	app.SetValue(ContextKeyLogger, NewLoggerStd(nil))
+	app.SetValue(ContextKeyConfig, NewConfigStd(nil))
+	app.SetValue(ContextKeyDatabase, NewDatabaseStd(nil))
+	app.SetValue(ContextKeyClient, NewClientStd(nil))
+	app.SetValue(ContextKeyServer, NewServerStd(nil))
+	app.SetValue(ContextKeyRouter, NewRouterStd(nil))
+	app.ContextPool = NewContextBasePool(app)
+	return app
 }
 ```
 
@@ -86,104 +105,104 @@ App上下文的`Value`和`SetValue`用于设置组件属性，`SetValue`触发�
 ```go
 // Run 方法启动App阻塞等待App结束。
 func (app *App) Run() error {
-    defer app.SetValue(ContextKeyLogger, nil)
-    defer app.SetValue(ContextKeyConfig, nil)
-    defer app.SetValue(ContextKeyDatabase, nil)
-    defer app.SetValue(ContextKeyClient, nil)
-    defer app.SetValue(ContextKeyServer, nil)
-    defer app.SetValue(ContextKeyRouter, nil)
-    defer func() {
-        for i := len(app.Values) - 2; i > -1; i -= 2 {
-            app.SetValue(app.Values[i], nil)
-        }
-        app.Fatal("eudore app cannel context error:", app.Err())
-    }()
+	defer app.SetValue(ContextKeyLogger, nil)
+	defer app.SetValue(ContextKeyConfig, nil)
+	defer app.SetValue(ContextKeyDatabase, nil)
+	defer app.SetValue(ContextKeyClient, nil)
+	defer app.SetValue(ContextKeyServer, nil)
+	defer app.SetValue(ContextKeyRouter, nil)
+	defer func() {
+		for i := len(app.Values) - 2; i > -1; i -= 2 {
+			app.SetValue(app.Values[i], nil)
+		}
+		app.Fatal("eudore app cannel context error:", app.Err())
+	}()
 
-    <-app.Done()
-    return app.Err()
+	<-app.Done()
+	return app.Err()
 }
 
 // SetValue 方法从App设置指定键值，如果值实现Mount/Unmount方法在设置和取消设置时自动调用该方法。
 func (app *App) SetValue(key, val interface{}) {
-    withMount(app, val)
-    switch key {
-    case ContextKeyLogger:
-        defer withUnmount(app, app.Logger)
-        app.Logger, _ = val.(Logger)
-    case ContextKeyConfig:
-        defer withUnmount(app, app.Config)
-        app.Config, _ = val.(Config)
-    case ContextKeyDatabase:
-        defer withUnmount(app, app.Database)
-        app.Database, _ = val.(Database)
-    case ContextKeyClient:
-        defer withUnmount(app, app.Client)
-        app.Client, _ = val.(Client)
-    case ContextKeyServer:
-        defer withUnmount(app, app.Server)
-        app.Server, _ = val.(Server)
-    case ContextKeyRouter:
-        defer withUnmount(app, app.Router)
-        app.Router, _ = val.(Router)
-    case ContextKeyContextPool:
-        app.ContextPool, _ = val.(*sync.Pool)
-    case ContextKeyError:
-        if val != nil {
-            app.cancelMutex.Lock()
-            defer app.cancelMutex.Unlock()
-            err, ok := val.(error)
-            if !ok {
-                err = fmt.Errorf("%v", val)
-            }
-            app.CancelError = err
-            app.CancelFunc()
-        }
-    default:
-        for i := 0; i < len(app.Values); i += 2 {
-            if app.Values[i] == key {
-                defer withUnmount(app, app.Values[i+1])
-                app.Values[i+1] = val
-                return
-            }
-        }
-        app.Values = append(app.Values, key, val)
-    }
+	withMount(app, val)
+	switch key {
+	case ContextKeyLogger:
+		defer withUnmount(app, app.Logger)
+		app.Logger, _ = val.(Logger)
+	case ContextKeyConfig:
+		defer withUnmount(app, app.Config)
+		app.Config, _ = val.(Config)
+	case ContextKeyDatabase:
+		defer withUnmount(app, app.Database)
+		app.Database, _ = val.(Database)
+	case ContextKeyClient:
+		defer withUnmount(app, app.Client)
+		app.Client, _ = val.(Client)
+	case ContextKeyServer:
+		defer withUnmount(app, app.Server)
+		app.Server, _ = val.(Server)
+	case ContextKeyRouter:
+		defer withUnmount(app, app.Router)
+		app.Router, _ = val.(Router)
+	case ContextKeyContextPool:
+		app.ContextPool, _ = val.(*sync.Pool)
+	case ContextKeyError:
+		if val != nil {
+			app.cancelMutex.Lock()
+			defer app.cancelMutex.Unlock()
+			err, ok := val.(error)
+			if !ok {
+				err = fmt.Errorf("%v", val)
+			}
+			app.CancelError = err
+			app.CancelFunc()
+		}
+	default:
+		for i := 0; i < len(app.Values); i += 2 {
+			if app.Values[i] == key {
+				defer withUnmount(app, app.Values[i+1])
+				app.Values[i+1] = val
+				return
+			}
+		}
+		app.Values = append(app.Values, key, val)
+	}
 }
 
 // Value 方法从App获取指定键值。
 func (app *App) Value(key interface{}) interface{} {
-    switch key {
-    case ContextKeyApp:
-        return app
-    case ContextKeyLogger:
-        return app.Logger
-    case ContextKeyConfig:
-        return app.Config
-    case ContextKeyDatabase:
-        return app.Database
-    case ContextKeyClient:
-        return app.Client
-    case ContextKeyServer:
-        return app.Server
-    case ContextKeyRouter:
-        return app.Router
-    }
-    for i := 0; i < len(app.Values); i += 2 {
-        if app.Values[i] == key {
-            return app.Values[i+1]
-        }
-    }
-    return app.Context.Value(key)
+	switch key {
+	case ContextKeyApp:
+		return app
+	case ContextKeyLogger:
+		return app.Logger
+	case ContextKeyConfig:
+		return app.Config
+	case ContextKeyDatabase:
+		return app.Database
+	case ContextKeyClient:
+		return app.Client
+	case ContextKeyServer:
+		return app.Server
+	case ContextKeyRouter:
+		return app.Router
+	}
+	for i := 0; i < len(app.Values); i += 2 {
+		if app.Values[i] == key {
+			return app.Values[i+1]
+		}
+	}
+	return app.Context.Value(key)
 }
 
 // Err 方法返回App Context结束时错误。
 func (app *App) Err() error {
-    app.cancelMutex.Lock()
-    defer app.cancelMutex.Unlock()
-    if app.CancelError != nil {
-        return app.CancelError
-    }
-    return app.Context.Err()
+	app.cancelMutex.Lock()
+	defer app.cancelMutex.Unlock()
+	if app.CancelError != nil {
+		return app.CancelError
+	}
+	return app.Context.Err()
 }
 ```
 
@@ -198,13 +217,13 @@ App通过定义`ServeHTTP`方法实现`http.Handler`接口，在`Server`对象`M
 
 `app.AddMiddleware`方法就是给`app.HandlerFuncs`添加处理函数，通过特点的注册方法(第一个参数为字符串"global")来区分是注册App全局处理函数，还是需要执行`App.Router.AddMiddleware`。
 
-由于`App.ServeHTTP`方法使用了sync.Pool来服用请求上下文，所以请求上下文不能用于异步使用，可以通过重新定义`http.Handler`不使用sync.Pool取消内存复用；另外默认请求上下文不是并非安全(并非安全性能损失)。
+由于`App.ServeHTTP`方法使用了sync.Pool来复用请求上下文，所以请求上下文不能用于异步使用，可以通过重新定义`http.Handler`不使用sync.Pool取消内存复用；另外默认请求上下文不是并非安全(并非安全性能损失)。
 
 ```go
 // serveContext 实现处理请求上下文函数。
 func (app *App) serveContext(ctx Context) {
-    ctx.SetHandler(-1, app.Router.Match(ctx.Method(), ctx.Path(), ctx.Params()))
-    ctx.Next()
+	ctx.SetHandler(-1, app.Router.Match(ctx.Method(), ctx.Path(), ctx.Params()))
+	ctx.Next()
 }
 
 // ServeHTTP 方法实现http.Handler接口，处理http请求。
@@ -212,30 +231,30 @@ func (app *App) serveContext(ctx Context) {
 // 创建并初始化一个Context，然后设置app.HandlerFuncs为Context的处理者处理全局中间件链，
 // 在app.HandlerFuncs最后一次处理时，调用了app.serveContext方法，使用app.Router匹配出这个请求的路由中间件和路由处理函数进行二次请求处理。
 func (app *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-    pool := app.ContextPool
-    ctx := pool.Get().(Context)
-    ctx.Reset(w, r)
-    ctx.SetHandler(-1, app.HandlerFuncs)
-    ctx.Next()
-    ctx.End()
-    pool.Put(ctx)
+	pool := app.ContextPool
+	ctx := pool.Get().(Context)
+	ctx.Reset(w, r)
+	ctx.SetHandler(-1, app.HandlerFuncs)
+	ctx.Next()
+	ctx.End()
+	pool.Put(ctx)
 }
 
 // AddMiddleware 方法如果第一个参数为字符串"global",则作为全局请求中间件添加给App(使用DefaultHandlerExtend创建请求处理函数),
 // 否则等同于调用app.Rputer.AddMiddleware方法。
 func (app *App) AddMiddleware(hs ...interface{}) error {
-    if len(hs) > 1 {
-        name, ok := hs[0].(string)
-        if ok && name == "global" {
-            handler := DefaultHandlerExtend.NewHandlerFuncs("", hs[1:])
-            app.Info("Register app global middleware:", handler)
-            last := app.HandlerFuncs[len(app.HandlerFuncs)-1]
-            app.HandlerFuncs = NewHandlerFuncsCombine(app.HandlerFuncs[0:len(app.HandlerFuncs)-1], handler)
-            app.HandlerFuncs = NewHandlerFuncsCombine(app.HandlerFuncs, HandlerFuncs{last})
-            return nil
-        }
-    }
-    return app.Router.AddMiddleware(hs...)
+	if len(hs) > 1 {
+		name, ok := hs[0].(string)
+		if ok && name == "global" {
+			handler := DefaultHandlerExtend.NewHandlerFuncs("", hs[1:])
+			app.Info("Register app global middleware:", handler)
+			last := app.HandlerFuncs[len(app.HandlerFuncs)-1]
+			app.HandlerFuncs = NewHandlerFuncsCombine(app.HandlerFuncs[0:len(app.HandlerFuncs)-1], handler)
+			app.HandlerFuncs = NewHandlerFuncsCombine(app.HandlerFuncs, HandlerFuncs{last})
+			return nil
+		}
+	}
+	return app.Router.AddMiddleware(hs...)
 }
 ```
 
@@ -246,86 +265,86 @@ func (app *App) AddMiddleware(hs ...interface{}) error {
 ```go
 // Listen 方法监听一个http端口。
 func (app *App) Listen(addr string) error {
-    conf := ServerListenConfig{
-        Addr: addr,
-    }
-    ln, err := conf.Listen()
-    if err != nil {
-        app.Error(err)
-        return err
-    }
-    app.Logger.Infof("listen http in %s %s", ln.Addr().Network(), ln.Addr().String())
-    app.Serve(ln)
-    return nil
+	conf := ServerListenConfig{
+		Addr: addr,
+	}
+	ln, err := conf.Listen()
+	if err != nil {
+		app.Error(err)
+		return err
+	}
+	app.Logger.Infof("listen http in %s %s", ln.Addr().Network(), ln.Addr().String())
+	app.Serve(ln)
+	return nil
 }
 
 // ListenTLS 方法监听一个https端口，如果默认开启h2。
 func (app *App) ListenTLS(addr, key, cert string) error {
-    conf := ServerListenConfig{
-        Addr:     addr,
-        HTTPS:    true,
-        HTTP2:    true,
-        Keyfile:  key,
-        Certfile: cert,
-    }
-    ln, err := conf.Listen()
-    if err != nil {
-        app.Error(err)
-        return err
-    }
-    app.Logger.Infof("listen https in %s %s,host name: %v", ln.Addr().Network(), ln.Addr().String(), conf.Certificate.DNSNames)
-    app.Serve(ln)
-    return nil
+	conf := ServerListenConfig{
+		Addr:     addr,
+		HTTPS:    true,
+		HTTP2:    true,
+		Keyfile:  key,
+		Certfile: cert,
+	}
+	ln, err := conf.Listen()
+	if err != nil {
+		app.Error(err)
+		return err
+	}
+	app.Logger.Infof("listen https in %s %s,host name: %v", ln.Addr().Network(), ln.Addr().String(), conf.Certificate.DNSNames)
+	app.Serve(ln)
+	return nil
 }
 
 // Serve 方法非阻塞启动一个Server监听，并使用app处理监听结束返回错误。
 func (app *App) Serve(ln net.Listener) {
-    srv := app.Server
-    go func() {
-        app.SetValue(ContextKeyError, srv.Serve(ln))
-    }()
+	srv := app.Server
+	go func() {
+		app.SetValue(ContextKeyError, srv.Serve(ln))
+	}()
 }
 ```
 
 
 ```golang
 func (app *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-    ctx := app.ContextPool.Get().(Context)
-    ctx.Reset(r.Context(), w, r)
-    ctx.SetHandler(-1, app.HandlerFuncs)
-    ctx.Next()
-    ctx.End()
-    app.ContextPool.Put(ctx)
+	ctx := app.ContextPool.Get().(Context)
+	ctx.Reset(r.Context(), w, r)
+	ctx.SetHandler(-1, app.HandlerFuncs)
+	ctx.Next()
+	ctx.End()
+	app.ContextPool.Put(ctx)
 }
 
 // serveContext Implement the request context function.
 // serveContext 实现处理请求上下文函数。
 func (app *App) serveContext(ctx Context) {
-    ctx.SetHandler(-1, app.Router.Match(ctx.Method(), ctx.Path(), ctx.Params()))
-    ctx.Next()
+	ctx.SetHandler(-1, app.Router.Match(ctx.Method(), ctx.Path(), ctx.Params()))
+	ctx.Next()
 }
 ```
 
 
 ```golang
 func (app *App) Listen(addr string) error {
-    conf := ServerListenConfig{
-        Addr: addr,
-    }
-    ln, err := conf.Listen()
-    if err != nil {
-        app.Error(err)
-        return err
-    }
-    app.Logger.Infof("listen http in %s %s", ln.Addr().Network(), ln.Addr().String())
-    app.Serve(ln)
-    return nil
+	conf := ServerListenConfig{
+		Addr: addr,
+	}
+	ln, err := conf.Listen()
+	if err != nil {
+		app.Error(err)
+		return err
+	}
+	app.Logger.Infof("listen http in %s %s", ln.Addr().Network(), ln.Addr().String())
+	app.Serve(ln)
+	return nil
 }
 
 // Serve 方法非阻塞启动一个Server监听，并处理结束返回err。
 func (app *App) Serve(ln net.Listener) {
-    go func() {
-        app.Options(app.Server.Serve(ln))
-    }()
+	go func() {
+		app.Options(app.Server.Serve(ln))
+	}()
 }
 ``` 

@@ -1,6 +1,6 @@
 # index
 
-本文列出App对象、Context对象、所有函数功能分类，所有函数名称来源[godoc](https://godoc.org/github.com/eudore/eudore),总计37个类型229个函数。
+本文列出App对象、Context对象、所有函数功能分类，所有函数名称来源[godoc](https://godoc.org/github.com/eudore/eudore),总计37个类型208个函数。
 
 # App属性方法树
 

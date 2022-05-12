@@ -17,7 +17,7 @@ eudore解决一下痛点：
 
 | 名称 | 作用 | 定义 | 功能 |
 | ------------ | ------------ | ------------ | ------------ |
-| [Application](4.1-eudore-application) | 运行对象主体 | [app.go](https://github.com/eudore/eudore/blob/master/app.go) | 全局中间件<br>启动端口监听<br>阻塞运行服务<br>获取配置值并转换类型 |
+| [Application](4.1-eudore-application) | 运行对象主体 | [app.go](https://github.com/eudore/eudore/blob/master/app.go) | 管理对象生命周期<br>存储全局数据<br>注册全局中间件<br>启动端口监听<br>阻塞运行服务<br>获取配置值并转换类型 |
 | [Config](4.2-eudore-config) | 配置数据管理 | [config.go](https://github.com/eudore/eudore/blob/master/config.go) | 使用自定义map或struct作为数据存储<br>支持Lock并发安全<br>基于字符串路径层次访问属性<br>自定义配置解析函数<br>解析多json文件<br>解析命令行长短参数<br>解析Env环境变量<br>配置差异化<br>根据结构体生成帮助信息<br>切换工作目录 |
 | [Logger](4.3-eudore-logger) | App和Ctx日志输出 | [logger.go](https://github.com/eudore/eudore/blob/master/logger.go) | 五级日志格式化输出<br>日志条目带Fields属性<br>json有序格式化输出<br>日志器初始化前日志处理<br>文件行信息输出<br>默认输入文件切割并软连接。 |
 | [Server](4.4-eudore-server) | http Server启动 | [server.go](https://github.com/eudore/eudore/blob/master/server.go) | net/http启动服务<br>启动fastcgi监听<br>配置信息启动端口监听<br>自签私有证书启动https<br>统一接入net/http.Server日志 |

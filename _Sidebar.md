@@ -25,6 +25,6 @@
 	* [[eudore context]]
 	* [[eudore handler]]
 	* [[eudore controller]]
-	* [[eudore feature-demo]]
 	* [[eudore middleware]]
+	* [[eudore feature-demo]]
 * [QQ群373278915](//shang.qq.com/wpa/qunwpa?idkey=869ec8f1272b4757771c3e406349f1128cfa3bd9ca668937dda8dfb223261a60)

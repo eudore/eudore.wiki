@@ -28,8 +28,8 @@ eudore解决一下痛点：
 | Bind | 请求数据反序列化 | [bindrender.go](https://github.com/eudore/eudore/blob/master/bindrender.go) | Form、Header、JSON、URL、XML请求数据绑定<br>根据请求类型选择绑定(BindDefault) |
 | Render | 响应数据序列化 | [bindrender.go](https://github.com/eudore/eudore/blob/master/bindrender.go) | 根据请求类型选择绑定(RenderDefault)<br>模板、Json、Text、XML类型数据渲染<br>JSON渲染根据选择是否格式化输出 |
 | Validater | 数据校验 | [validater.go](https://github.com/eudore/eudore/blob/master/validater.go) | 结构体属性校验<br>动态校验表达式 |
-| middleware | 基础中间件处理 | [middleware](https://github.com/eudore/eudore/tree/master/middleware) | Admin中间件管理后台<br>BasicAuth<br>BodyLimit<br>Black黑名单<br>Breaker熔断器<br>Cache数据缓存<br>Cache数据缓存自定义存储<br>ContextWarp<br>CORS跨域资源共享<br>CSRF<br>Dump捕捉请求信息<br>Gzip压缩<br>Header写入响应<br>Logger访问日志<br>LoggerLevel设置请求独立的日志级别<br>Look查看对象数据<br>Pprof<br>Rate限流<br>Rate限速<br>Recover异常捕捉<br>Referer检查<br>RequestID添加<br>Rewrite路径重写<br>Router匹配<br>RouterRewrite |
-| policy | 权限策略 | [policy](https://github.com/eudore/eudore/tree/master/policy) | Pbac<br>Rbac<br>动态数据权限 |
+| middleware | 基础中间件处理 | [middleware](https://github.com/eudore/eudore/tree/master/middleware) | Admin中间件管理后台<br>BasicAuth<br>BodyLimit<br>Black黑名单<br>Breaker熔断器<br>Cache数据缓存<br>Cache数据缓存自定义存储<br>ContextWarp<br>CORS跨域资源共享<br>CSRF<br>Dump捕捉请求信息<br>Gzip压缩<br>Header写入响应<br>HeaderFilte过滤外部header<br>Logger访问日志<br>LoggerLevel设置请求独立的日志级别<br>Look查看对象数据<br>Pprof<br>Rate限流<br>Rate限速<br>Recover异常捕捉<br>Referer检查<br>RequestID添加<br>Rewrite路径重写<br>Router匹配<br>RouterRewrite |
+| policy | 权限策略 | [policy](https://github.com/eudore/eudore/tree/master/policy) | Pbac<br>数据权限 |
 
 
 # 特性
@@ -39,7 +39,7 @@ eudore解决一下痛点：
 自由扩展能力是eudore最大的特点。
 
 - eudore App是一个简单的App实现，对于复杂功能App可以通过组合定制一个需要的App。
-- Server、Router、Logger、Config、Context、Controller、Binder、Renderer、Validater等部分都是接口，可以使用接口重写逻辑。
+- Logger、Config、Database、Client、Server、Router等部分都是接口，可以使用接口重写逻辑。
 - Context和Controller执行函数具有扩展机制，可以对其扩展额外的执行逻辑和方法。
 - 超过95%的代码可以重新实现或移除。
 

@@ -15,10 +15,12 @@
 | Access-Control-Allow-Headers | w | CORS | 实际请求中允许携带的首部字段。|
 | Access-Control-Allow-Methods | w | CORS | 实际请求所允许使用的 HTTP 方法。|
 | Access-Control-Allow-Origin | w | CORS | 指定允许请求的源站，一般该响应值为请求的Origin，部分阅览器将不再支持`*`。 |
+| Access-Control-Allow-Private-Network | w | CORS | |
 | Access-Control-Expose-Headers | w | CORS | 允许客户端读取响应额外的headers。|
 | Access-Control-Max-Age | w | CORS | preflight请求的结果能够被缓存多久。|
 | Access-Control-Request-Headers | r | CORS | 实际请求需要附加的header。 |
 | Access-Control-Request-Method | r | CORS | 实际请求的方法。 |
+| Access-Control-Request-Private-Network | r | CORS | |
 | Age  |  w | proxy  | 代理缓存资源时间。  |
 | Allow  | w  | 405  | 在返回405状态码时，记录服务端允许的请求方法。  |
 | Alt-Svc  | w |  http3 | 在客户端发起请求后，服务端使用Alt-Svc header表示自己支持的h3地址和版本。  |

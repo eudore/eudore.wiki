@@ -420,3 +420,25 @@ func (v Value) Send(x Value)
 以上讲述了reflect库的原理就是操作runtime变量，而runtime变量就是一个类型加地址。
 
 本文并没有完整分析reflect库，通过这些原理就可以大概理解这些方法的作用和操作了，具体请参考源码。
+
+
+```golang
+package main
+
+import (
+	"fmt"
+	"reflect"
+	"unsafe"
+)
+
+func main() {
+	a := [...]int{1, 2, 3, 4}
+
+	// array to slice
+	s := *(*[]int)(unsafe.Pointer(&reflect.SliceHeader{uintptr(unsafe.Pointer(&a)), len(a), len(a)}))
+	// slice to array
+	a = **(**[4]int)(unsafe.Pointer(&s))
+	fmt.Printf("s: %T  %v\na: %T %v\n", s, s, a, a)
+}
+```
+

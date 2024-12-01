@@ -1,53 +1,47 @@
-# http protocol
+# HTTP 协议
 
-**学习协议最好的方法就是抓包，参考[tools部分](#tools)的抓包方法。**
+**学习 HTTP 协议最有效的方式是通过抓包，具体抓包方法请参考[tools部分](#tools)。**
 
-http请求是一问一答的方式，发送一个请求返回一个对应的响应，本编主要讲解基础概念，一些实现细节见[http细节](http-server-detail).
+HTTP 请求遵循问答模式，即发送请求后会返回一个对应的响应。本篇主要讲解 HTTP 的基础概念，关于具体实现细节可参考 [HTTP 细节][http-server-detail]。
 
-详细信息请查看[rfc2616][rfc2616][中文pdf][rfc2616cn]。
+详细协议说明可查阅 RFC 2616 以及其后续更新：
 
-1999年定义了HTTP/1.1协议RFC2616，总计176页， 经过2007-2014年多年的努力，RFC2616和RFC2617已经废弃，被总计10份新的RFCs代替：
+- [RFC 2616](https://tools.ietf.org/html/rfc2616)
+- [中文 PDF](../resource/pdf/rfc-2616-hypertext-transfer-protocol-chinese.pdf)
 
-RFC 7230: Message Syntax and Routing
+## HTTP 协议版本演变
 
-RFC 7231: Semantics and Content
+HTTP 协议最初定义于 1999 年的 RFC 2616（共 176 页）。经历了 2007 到 2014 年的更新和改进，RFC 2616 和 RFC 2617 已被一系列新 RFC 取代，共计 10 个 RFC，如下所示：
 
-RFC 7232: Conditional Requests
+- **RFC 7230**: 消息语法和路由
+- **RFC 7231**: 语义和内容
+- **RFC 7232**: 条件请求
+- **RFC 7233**: 范围请求
+- **RFC 7234**: 缓存
+- **RFC 7235**: 身份验证
+- **RFC 7236**: 身份验证方案注册
+- **RFC 7237**: 方法注册
+- **RFC 7238**: 308 状态码
+- **RFC 7239**: 转发 HTTP 扩展
 
-RFC 7233: Range Request
+## HTTP 请求
 
-RFC 7234: Caching
+HTTP 请求报文包含三部分：请求行、请求头和请求正文。
 
-RFC 7235: Authentication
-
-RFC 7236: Authentication Scheme Registrations
-
-RFC 7237: Method Registrations
-
-RFC 7238: the 308 status code
-
-RFC 7239: Forwarded HTTP extension
-
-
-## Request
-
-http请求报文体分为三部分，请求请求行、请求头、请求正文。
-
-例如
+### 请求示例（GET 请求）
 
 ```
 GET / HTTP/1.1
 User-Agent: curl/7.29.0
 Host: www.example.com
 Accept: */*
-
 ```
 
-第一行请求行是说明的请求的方法、uri和http协议版本。
+- **请求行**：`GET / HTTP/1.1` 说明了请求方法、URI 和 HTTP 协议版本。
+- **请求头**：每个 header 是一个键值对，使用 `\r\n` 分隔。
+- 请求头后有一个空行，之后是请求正文（对于 `GET` 请求，通常正文为空）。
 
-后面就是header，一行一个header的键值对，每行使用`\r\n`作为分割符。
-
-header最后是一空行，然后是就body内容，一般GET和HEAD方法的body都是空，所以结束了请求读取。
+### 请求示例（POST 请求）
 
 ```
 POST / HTTP/1.1
@@ -60,13 +54,13 @@ Content-Type: application/x-www-form-urlencoded
 Post body
 ```
 
-这是一个POST最后就多了body的数据，body后面是`\r\n`的分割符，body前是一个空行的分割。
+- 在 `POST` 请求中，请求头后面会有正文内容。`Content-Length` 头部指定了正文的长度。
 
-在header中增加了Context-Length这个header，记录了body的长度，这个服务端就可以正确的读取body的数据，如果没有这个header就是没有body，另外还存在分段传输这种情况，通常请求使用分段传输很少见。
+## HTTP 响应
 
-## Response
+HTTP 响应报文由三部分组成：状态行、响应头和响应正文。
 
-状态行、响应头(Response Header)、响应正文。
+### 响应示例
 
 ```
 HTTP/1.1 302 Moved Temporarily
@@ -87,83 +81,79 @@ Strict-Transport-Security: max-age=15768000
 </html>
 ```
 
-## Version
+- **状态行**：`HTTP/1.1 302 Moved Temporarily` 描述了协议版本、状态码及其含义。
+- **响应头**：与请求头类似，包含多个键值对，每行一个。
 
-HTTP存在一下版本:
-- HTTP/0.9 初始版本。
-- HTTP/1.0 完善协议。
-- HTTP/1.1 主要加入Host和长连接，并完善协议；实现Host、连接复用、分块传输。
-- SPDY HTTP2的实验版。
-- HTTP/2 优化传输层，使用流帧传输模型和二进制报文格式；实现多路复用、Header压缩、资源优先级。
-- QUIC HTTP3的实验版。
-- HTTP/3 优化链路层，使用UPD协议传输和内置TLS。
+## HTTP 协议版本
+
+HTTP 协议经历了多个版本的演变：
+
+- **HTTP/0.9**：初始版本。
+- **HTTP/1.0**：完善协议。
+- **HTTP/1.1**：引入 Host 头、长连接和连接复用等。
+- **SPDY**：HTTP/2 的实验版本。
+- **HTTP/2**：优化传输层，采用流帧传输模型和二进制报文格式，实现多路复用和头部压缩。
+- **QUIC**：HTTP/3 的实验版。
+- **HTTP/3**：优化链路层，使用 UDP 协议传输，并内置 TLS。
 
 相关协议：
-- HTTPS 在tls上传输的http和http2。
-- Websocket 基于Upgrade机制实现TCP连接转换协议，双向传输数据。
-- CGI 用于Web服务器和Web应用的数据通信协议，例如fastcgi和uwsgi。
+- **HTTPS**：在 TLS 上传输 HTTP 或 HTTP/2。
+- **WebSocket**：基于 Upgrade 机制实现的 TCP 连接协议，支持双向数据传输。
+- **CGI**：Web 服务器与应用程序之间的通信协议，如 FastCGI 和 uWSGI。
 
-## Method
+## HTTP 方法
 
-HTTP/1.1的常用方法有OPTIONS、GET 、HEAD 、POST 、PUT 、DELETE 、TRACE 、CONNECT，定义见rfc.
+HTTP/1.1 支持以下常用方法：`OPTIONS`、`GET`、`HEAD`、`POST`、`PUT`、`DELETE`、`TRACE`、`CONNECT`，详细定义见 [RFC2616](https://tools.ietf.org/html/rfc2616)。
 
-在WebDAV协议还额外扩展了自定义请求方法COPY、MOVE、MKCOL、PROPPATCH、PROPFIND、LOCK、UNLOCK。
+WebDAV 协议扩展了额外的自定义方法，如：`COPY`、`MOVE`、`MKCOL`、`PROPPATCH`、`PROPFIND`、`LOCK`、`UNLOCK`。
 
-CONNECT通常用于服务端隧道代理即http正向代理，通常不使用可忽略。
-
-OPTIONS用于跨域请求时预请求检查，具体看[[http cors]]。
-
-Head方法的特点是响应数据没有body。
-
-HEAD和GET在rfc定义中没有说明不允许存在body，但是在浏览器里面是不允许body存在的。
-
-GET与POST主要区分在是否存在body和阅览器是否会缓存。
+### 常见 HTTP 方法及其特性
 
 在RESTful api风格中，主要区分是安全性和幂等性，使用GET查询 POST创建 PUT修改 DELETE删除操作RESTful资源对象。
 
-安全方法是指不修改资源的 HTTP 方法。譬如，当使用 GET 或者 HEAD 作为资源 URL，都必须不去改变资源。
+| HTTP Method | 幂等性 | 安全性 |
+| ----------- | ------- | ------ |
+| `OPTIONS`   | 是      | 是     |
+| `GET`       | 是      | 是     |
+| `HEAD`      | 是      | 是     |
+| `PUT`       | 是      | 否     |
+| `POST`      | 否      | 否     |
+| `DELETE`    | 是      | 否     |
+| `PATCH`     | 否      | 否     |
 
-HTTP 幂等方法是指无论调用多少次都不会有不同结果的 HTTP 方法。它无论是调用一次，还是十次都无关紧要。
+- **安全方法**：不修改资源的 HTTP 方法（如 GET 和 HEAD）。
+- **幂等方法**：无论调用多少次，结果都相同（如 GET、PUT 和 DELETE）。
 
-| HTTP Method	| Idempotent|	Safe |
-| ------------ | ------------ | ------------ |
-| OPTIONS |	yes |	yes |
-| GET |	yes |	yes |
-| HEAD |	yes |	yes |
-| PUT	 | yes	| no |
-| POST | 	no	| no |
-| DELETE	 | yes	| no |
-| PATCH | 	no	| no |
+## HTTP 状态码
 
-## Status 
+HTTP 响应状态码指示请求的处理结果，分为以下几类：
+- 信息响应（1xx）
+- 成功响应（2xx）
+- 重定向（3xx）
+- 客户端错误（4xx）
+- 服务器错误（5xx）
 
-HTTP 响应状态代码指示特定 HTTP 请求是否已成功完成。响应分为五类：信息响应，成功响应，重定向，客户端错误和服务器错误。
+[详细状态码信息][http-status] 可以查看 [Mozilla 说明](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status) 和 [Go 语言定义](https://pkg.go.dev/net/http#pkg-constants)。
 
-[全部Status详细信息](http-status)
+## HTTP 头部
 
-[golang定义](https://pkg.go.dev/net/http#pkg-constants)
+HTTP 头部包含关于请求或响应的附加信息，如内容类型、缓存策略等。详细信息请参考：[HTTP 头部][http-headers] 和 [Mozilla 说明](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers)。
 
-[mozilla说明](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Status)
-
-## Header
-
-[全部Header详细信息](http-headers)
-
-[mozilla说明](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers)
-
-## Simple
+## 实现协议
 
 利用tcp协议简单实现一个http server和http client。
 
-[链接](https://github.com/eudore/eudore/tree/master/component/server/simple)
+[Client 链接](https://github.com/eudore/eudore/tree/e8c1fd0a0563cdc0e5e40ca732e5f268eed33bc2/_example/otherHttpClient.go)
 
-## tools
+[Server 链接](https://github.com/eudore/eudore/tree/e8c1fd0a0563cdc0e5e40ca732e5f268eed33bc2/_example/otherHttpSerer.go)
 
-### tcp server
+## 使用工具调试 HTTP
 
-自己可以写一个简单tcp服务，然后建立连接输出全部读取的内容，然后使用工具发送一个http请求，可以直接看见一个http请求的内容，有助于理解协议。
+### 使用 TCP 服务
 
-```golang
+可以通过编写一个简单的 TCP 服务，观察 HTTP 请求内容，帮助理解协议工作原理。
+
+```go
 package main
 
 import (
@@ -184,58 +174,43 @@ func main() {
 			break
 		}
 		go io.Copy(os.Stdout, conn)
-
 	}
 }
 ```
 
-### curl
+该服务监听 80 端口，客户端访问时可以在终端查看请求内容。
 
-curl使用参数-v可以查看请求和响应的内容，或者使用-I来查看响应行。
+### 使用 `curl`
 
-```
-[root@izuf6b7o9hu1q8vzyvkyznz eudore.wiki]# curl -v example.com
-* About to connect() to example.com port 80 (#0)
-*   Trying 93.184.216.34...
-* Connected to example.com (93.184.216.34) port 80 (#0)
-> GET / HTTP/1.1
-> User-Agent: curl/7.29.0
-> Host: example.com
-> Accept: */*
-> 
-< HTTP/1.1 200 OK
-< Accept-Ranges: bytes
-< Age: 518931
-< Cache-Control: max-age=604800
-< Content-Type: text/html; charset=UTF-8
-< Date: Wed, 11 May 2022 15:18:23 GMT
-< Etag: "3147526947+ident"
-< Expires: Wed, 18 May 2022 15:18:23 GMT
-< Last-Modified: Thu, 17 Oct 2019 07:18:26 GMT
-< Server: ECS (sab/56F3)
-< Vary: Accept-Encoding
-< X-Cache: HIT
-< Content-Length: 1256
-...
+`curl` 工具支持通过 `-v` 参数查看请求和响应内容，或者使用 `-I` 查看响应头。例如：
+
+```bash
+curl -v example.com
 ```
 
-### telnet
+此命令会展示请求行和状态行等详细信息。
 
-telnet相当于一个tcp拨号的客户端。
+### 使用 `telnet`
 
-`telnet 127.0.0.1 80`建立tcp连接，写入请求行和Host header，然后换行就可以发送一个http请求。
+`telnet` 用于手动发送 HTTP 请求。通过 `telnet` 建立 TCP 连接并输入请求内容。
 
-例如: `telnet example.com 80`建立连接，然后写入下面内容再换行几下就可以发生一个http请求。
+例如：
+
+```bash
+telnet example.com 80
+```
+
+然后输入以下内容：
 
 ```
 GET / HTTP/1.1
 Host: example.com
 ```
 
-### tcpdump
-
-### wireshark
-
-
+[http-server-detail]: ../zh-http-server-detail
 [rfc2616]: https://tools.ietf.org/html/rfc2616
 [rfc2616cn]: ../resource/pdf/rfc-2616-hypertext-transfer-protocol-chinese.pdf
+[http-status]: ../zh-http-status
+[http-headers]: ../zh-http-headers
+
+## 参考文档

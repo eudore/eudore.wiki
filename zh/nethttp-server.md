@@ -99,7 +99,7 @@ func (f HandlerFunc) ServeHTTP(w ResponseWriter, r *Request) {
 }
 ```
 
-一下两种方法都将`func(ResponseWriter, *Request){}`这样一个函数转换成了http.Handler接口
+以下两种方法都将`func(ResponseWriter, *Request){}`这样一个函数转换成了http.Handler接口。
 
 ```golang
 http.HandlerFunc(func(ResponseWriter, *Request){})

@@ -1,6 +1,6 @@
 # Server-sent events
 
-服务器发送事件(SSE)
+服务器发送事件(SSE)，rfc8895。
 
 SSE（Server-Sent Events）和 WebSocket 都是用于HTTP实现实时通信的技术，但它们有一些重要的区别：
 
@@ -111,9 +111,7 @@ func main() {
 
 通过`/push`接口会创建4条数据写入给chan；使用`/events`接口从chan获得Event，并按照数据格式将Event写入响应。
 
-> 注意：这只是SSE返回数据格式的演示，并不是SSE完整实现。
-
-> 在Golang中正式环境可以使用`github.com/r3labs/sse`库，功能完善且维护状态相对良好。
+> 注意：这只是SSE返回数据格式的演示，并不是SSE完整实现，并且chan写入的数据只会发送给一个客户端。
 
 # 使用js客户端连接
 

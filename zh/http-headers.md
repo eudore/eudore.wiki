@@ -60,6 +60,7 @@
 | If-Range | r | cache | range请求和304协商缓存的组合，可以在range时进行304缓存。
 | If-Unmodified-Since | r  | cache  |  判断资源修改时间在此时间之后才会返回200和资源，否在返回412。  |
 | Keep-Alive |   |  通用 | 在`Connection: Keep-Alive`时的keepalive配置信息。  |
+| Last-Event-Id | r | SSE | 记录上次SSE返回的id，在自动重连后恢复连接状态。 |
 | Last-Modified  | w  | cache  | 返回资源最后修改时间。  |
 | Location   | w  |  redirect  | 记录重定向返回的新地址，响应码为：301、302、307、308。  |
 | Origin  | r  | CORS ws  |  表明预检请求或实际请求的源站,以及ws Upgrade时发送客户端地址。 |
@@ -69,7 +70,7 @@
 | Public-Key-Pins | w | 安全 HPKP | hpkp记录证书的允许的多个hash，hash算法为sha256 sha384 sha512，如果hpkp不匹配阅览器一般会中断请求。 |
 | Range  |  r |  Range  | 表示客户端请求需要服务端返回那一部分数据。  |
 | Referer   |  r |  通用 安全 | 表示发送这个请求的引用地址，http会自动发送，https不会自动发送但是可以设置一个meta后就会自动发送。  |
-| Referrer-Policy  | w  | 安全  | 表示资源引用策略和CSP类似。  |
+| Referrer-Policy  | w  | 安全  | 设置什么情况下发送Referer。  |
 | Retry-After | w | | 指定下一次请求重试的时间点或时间间隔 |
 | Sec-WebSocket-Accept | w | ws | 值为Sec-WebSocket-Key的值加固定字符串"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"然后计算sha1,用于验证ws握手。 |
 | Sec-WebSocket-Key | r | ws | 随机字符串。 |

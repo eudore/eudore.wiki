@@ -87,6 +87,21 @@ Strict-Transport-Security: max-age=15768000
 </html>
 ```
 
+## Version
+
+HTTP存在一下版本:
+- HTTP/0.9 初始版本。
+- HTTP/1.0 完善协议。
+- HTTP/1.1 主要加入Host和长连接，并完善协议；实现Host、连接复用、分块传输。
+- SPDY HTTP2的实验版。
+- HTTP/2 优化传输层，使用流帧传输模型和二进制报文格式；实现多路复用、Header压缩、资源优先级。
+- QUIC HTTP3的实验版。
+- HTTP/3 优化链路层，使用UPD协议传输和内置TLS。
+
+相关协议：
+- HTTPS 在tls上传输的http和http2。
+- Websocket 基于Upgrade机制实现TCP连接转换协议，双向传输数据。
+- CGI 用于Web服务器和Web应用的数据通信协议，例如fastcgi和uwsgi。
 
 ## Method
 

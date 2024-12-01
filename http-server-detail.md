@@ -2,13 +2,15 @@
 
 记录学习过程中遇到的http实现细节问题。
 
-## http长连接实现
+## http1.1长连接实现
 
-如果http发生请求时，如果带有`Connection: keep-alive`这个header，服务端才会使用长连接，http在处理完一个请求就会等待下一个请求然继续处理，如果请求没有发送keepalive这个值，服务端就会关闭这个http连接。
+如果http发送请求时带有`Connection: keep-alive`这个header，服务端才会使用长连接，http在处理完一个TCP连接的请求后，会等待TCP连接中下一个请求然后继续处理，如果请求没有发送keepalive这个值，服务端就会关闭这个http连接。
 
-http客户端如何知道http服务端已经处理完了这个请求呢？就是从tcp读多少才是全部响应内容，然后才可以复用连接发送下一个请求，响应内容长度获得实现方法有两种。1、Content-Length header记录body长度；2、传输编码使用分块`Transfer-Encoding: chunked`。
+http客户端如何知道http服务端已经处理完了这个请求呢？就是从TCP读多少才是全部响应内容，然后才可以复用连接发送下一个请求，响应内容长度获得实现方法有两种。1、Content-Length header记录body长度；2、传输编码使用分块`Transfer-Encoding: chunked`。
 
 如果不使用`Connection: keep-alive`长连接呢？在请求结束时服务器断开连接，客户端就读取的全部body就是一个请求的响应。
+
+http1.1之前没有连接服用，tcp close之前读取全部数据为body；h2本身具有流帧控制，Data帧本身使用类似结构写入Length。
 
 ### Content-Length
 
@@ -80,14 +82,13 @@ Expires: Wed, 21 Oct 2015 07:28:00 GMT\r\n
 
 Trailer不能发送Content-Encoding、Content-Type、Content-Range、Trailer等header。
 
+但是4大阅览器内核的阅览器均不支持Trailer特性。
+
 ### Buffer
 
 关于缓存实现，标准库使用bufio.Writer作为缓冲，每写满一个块2kb缓冲，bufio.Writer就会flush数据，将缓冲返回，第一次缓冲满了就必须要写入状态行和header，才能继续写入body。
 
-eudore http使用一个[]byte作为缓冲，会记录未发送的缓冲数据，如果新写入数据会使缓冲区溢出，就将缓冲数据和新数据一起发送
-，否则将新数据追加到缓冲中。
-
-标准库在第一次Write后就不能设置状态行和Header，eudore http会在第一次写满缓冲后才不能设置状态行和Header。
+标准库在第一次Write后就不能设置状态行和Header。
 
 ## http反向代理实现
 
@@ -103,7 +104,17 @@ http反向代理的原理就是请求转发，处理者接收请求然后发送�
 
 端对端Header的协议header和body就正常的转发就好了。
 
-简单实现：
+在http/1.1定义的hop-by-hop headers:
+- Connection
+- Keep-Alive
+- Proxy-Authenticate
+- Proxy-Authorization
+- TE
+- Trailers
+- Transfer-Encoding
+- Upgrade
+
+Golang简单实现：
 
 没有处理err，没有处理跳对跳Header，没有处理101。
 

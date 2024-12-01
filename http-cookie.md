@@ -115,7 +115,7 @@ type Cookie struct {
 
 ### Example
 
-操作cookie
+服务端操作cookie
 
 ```go
 // 设置Cookie
@@ -133,7 +133,7 @@ http.SetCookie(w, &cookie)
 
 ### Get
 
-`net/http.Request.Cookies() []*Cookie`方法就是通过读取`net/http.Request.Header["cookie"]`的值，分析出cookie键值对来构造cookie，每次读取cookie都会出来一次，效率调低。
+`net/http.Request.Cookies() []*Cookie`方法就是通过读取`net/http.Request.Header["cookie"]`的值，分析出cookie键值对来构造cookie，每次读取cookie都会出来一次，效率较低。
 
 readCookies函数过长不列出。
 

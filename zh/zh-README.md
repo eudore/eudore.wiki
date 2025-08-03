@@ -1,33 +1,52 @@
-* [English](./en-README)
-* [中文](./zh-README)
-* HTTP
-	* [http protocol](zh-http-protocol)
-	* [http https](zh-http-https)
-	* [http http2](zh-http-http2)
-	* [http websocket](zh-http-websocket)
-	* [http sse](zh-http-sse)
-	* [http headers](zh-http-headers)
-	* [http status](zh-http-status)
-	* [http cookie](zh-http-cookie)
-	* [http security](zh-http-security)
-	* [http cors](zh-http-cors)
-	* [http csrf](zh-http-csrf)
-	* [http postd ata](zh-http-post-data)
-	* [http storage](zh-http-storage)
-	* [http server detail](zh-http-server-detail)
-* [Eudore](eudore-frame)
-	* [eudore application](zh-eudore-application)
-	* [[eudore api]]
-	* [eudore logger](zh-eudore-logger)
-	* [eudore config](zh-eudore-config)
-	* [eudore router](zh-eudore-router)
-		* [eudore router radix](zh-eudore-router-radix)
-		* [eudore router host](zh-eudore-router-host)	
-	* [eudore client](zh-eudore-client)
-	* [eudore server](zh-eudore-server)
-	* [eudore context](zh-eudore-context)
-	* [eudore controller](zh-eudore-controller)
-	* [eudore middleware](zh-eudore-middleware)
-	* [eudore daemon](zh-eudore-daemon)
-	* [[eudore handler]]
-	* [[eudore feature-demo]]
+
+本文档记录go web从http协议到框架相关内容，从[eudore.wiki](https://github.com/eudore/eudore/wiki)同步。
+
+- [English](./en-README)
+- [中文](./zh-README)
+- HTTP
+	- [http protocol](zh-http-protocol)
+	- [ ] [http https](zh-http-https)
+	- [http http2](zh-http-http2)
+	- [ ] [http websocket](zh-http-websocket)
+	- [http sse](zh-http-sse)
+	- [http headers](zh-http-headers)
+	- [http status](zh-http-status)
+	- [http cors](zh-http-cors)
+	- [http security](zh-http-security)
+	- [ ] [http storage](zh-http-storage)
+	- [http body data](zh-http-body-data)
+	- [ ] [http authorization]
+	- [ ] [http server detail](zh-http-server-detail)
+- net/http library
+	- [nethttp request](zh-nethttp-request)
+	- [nethttp response]
+	- [nethttp client]
+	- [nethttp server](zh-nethttp-server)
+	- [nethttp server source](zh-nethttp-server-source)
+	- [nethttp server simple]
+	- [nethttp server http2](zh-nethttp-http2)
+	- [nethttp file system](zh-nethttp-file-system)
+	- [nethttp proxy](zh-nethttp-proxy)
+- Eudore
+	- [ ] [eudore frame](zh-eudore-frame)
+	- [eudore app](zh-eudore-app)
+	- [eudore logger](zh-eudore-logger)
+	- [eudore config](zh-eudore-config)
+	- [eudore router](zh-eudore-router)
+	- [ ] [eudore client](zh-eudore-client)
+	- [ ] [eudore server](zh-eudore-server)
+	- [eudore context](zh-eudore-context)
+	- [eudore handler](zh-eudore-handler)
+	- [eudore controller](zh-eudore-controller)
+	- [eudore middleware](zh-eudore-middleware)
+	- [eudore radix](zh-eudore-radix)
+	- [ ] [eudore daemon](zh-eudore-daemon)
+- Golang
+	- [golang basic](zh-golang-basic)
+	- [golang type convert](zh-golang-type-convert)
+	- [golang signal](zh-golang-signal)
+	- [golang reflect]
+	- [golang slice]
+	- [golang aciton](zh-golang-aciton)
+	- [golang deploy](zh-golang-deploy)
+ 	- golang notify

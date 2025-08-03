@@ -1,17 +1,18 @@
-# Config
+# Eudore Config
 
 The `Config` interface provides generic methods for reading and writing data using the `Get` / `Set` methods, and implements `ParseOption` and `Parse` to parse the data.
+The main code is defined in [config.go](https://github.com/eudore/eudore/blob/master/config.go#L22-L42).
 
 Built-in features include:
 - Custom structs or maps as data storage
 - Lock support for concurrency safety
 - String path-based hierarchical access to properties
 - Custom configuration parsing functions
-- Parsing JSON or custom files
+- Parsing JSON or custom format files
 - Parsing command-line short and long parameters
 - Parsing Env environment variables
 - Parsing `.env` environment files
-- Loading Een to override default global variables
+- Loading Env to override default global variables
 - Changing the working directory
 
 ```golang
@@ -47,6 +48,18 @@ type Config interface {
 // You can use [Config] to modify the configuration when parsing.
 type ConfigParseFunc func(context.Context, Config) error
 ```
+
+The `Config` interface includes the following four methods and `ConfigParseFunc`:
+
+The **Config** interface includes the following four methods and a `ConfigParseFunc`:
+- `Get` and `Set`  
+  Used for general data read and write operations.
+- `ParseOption`  
+  Used to add new parse functions or clear the existing set of parse functions.
+- `Parse`  
+  Executes the configuration parsing process.
+- **ConfigParseFunc**  
+  Defines the type for configuration parsing functions.
 
 ## NewConfig
 
@@ -85,6 +98,11 @@ func NewConfig(data any) Config {
 The `NewConfig` function is used to create a new configuration instance. It accepts a parameter of type `any` to specify the configuration data, which can be a struct or a map. If no argument is passed, it defaults to using an empty `map[string]any` for configuration data.
 
 Upon initialization, `NewConfig` tries to assert whether the provided `data` implements the `RWLocker` interface. If it does, the provided lock is used; otherwise, a built-in `sync.RWMutex` lock is created to ensure thread-safe access to the data.
+
+> [!NOTE]
+> For simple applications, you can pass `nil` to use a `map[string]any` type configuration.
+> When using `map[string]any`, note that `encoding/json` will parse all numeric values as `float64` by default — be mindful of type differences.
+> For more complex or clearly defined configurations, you can use struct-based configurations. Although each field must be manually defined, strongly typed configs offer better usability, code completion, and explicit types.
 
 ```go
 // Define a configuration struct
@@ -144,7 +162,9 @@ In the `Get` / `Set` methods, each operation uses the `Lock` method to ensure co
 
 When the key is an empty string, both `Get` and `Set` methods operate directly on the `Data` entity.
 
-Each time data is accessed, the `Get` / `Set` method chooses the appropriate access method based on the data type (either `map[string]any` or `struct`). For the map type, it uses `map[key]` for access; for struct types, it uses `GetAnyByPath` or `SetAnyByPath` for access.
+Each time data is accessed, the `Get` / `Set` method chooses the appropriate access method based on the data type (either `map[string]any` or `struct`).
+- For the map type, it uses `map[key]` for access.
+- For the struct types, it uses `GetAnyByPath` or `SetAnyByPath` for access.
 
 ## Parse
 
@@ -183,11 +203,13 @@ func (c *configStd) Parse(ctx context.Context) error {
 
 The `ParseOption` method is used to append or clear configuration parsing functions. You can extend the parsing logic by passing multiple `ConfigParseFunc` functions or clear all parsing functions by passing `nil`.
 
-The `Parse` method executes all configured parsing functions. If an error occurs during parsing, it logs the error and stops further parsing. If all parsing functions execute successfully, the `Parse` method logs the completion.
+The `Parse` method executes all configured parse functions. If an error occurs during parsing, it logs the error and stops the process.  
+If all parse functions execute successfully, the `Parse` method will log a completion message. 
+The parsing `context.Context` will timeout and be canceled after `DefaultConfigParseTimeout`.
 
-The `context.Context` used for parsing will time out and cancel after `DefaultConfigParseTimeout`.
-
-You can also wrap other initialization functions as `ConfigParseFunc` types and add them to the parsing chain, ensuring that these initialization steps are executed in sequence during configuration parsing.
+> [!TIP]
+> You can wrap other initialization functions as `ConfigParseFunc` types and add them to the parsing chain.
+> This ensures they run in sequence during configuration parsing, completing the full initialization of your program.
 
 ## NewConfigParseDefault
 
@@ -209,7 +231,7 @@ func NewConfigParseDefault() ConfigParseFunc {
 
 `NewConfigParseDefault` is a function that returns a `ConfigParseFunc`. This parsing function is used to read configuration information from environment variables and parse them into default global variables. Specific environment variable mappings are provided in the function comments.
 
-For example, the value of `DefaultHandlerEmbedTime` can be set through an environment variable. When deploying across multiple instances, CI/CD or build parameters can be used to pass the same time value, ensuring that the embed file returns consistent times, which is important for the `304 Not Modified` cache mechanism to work properly. This approach relies on cluster environment variables to ensure all instances use the same configuration.
+For example, the value of `DefaultHandlerEmbedTime` can be set through an environment variable. When deploying multiple instances, CI/CD or build parameters can be used to pass the same time value, ensuring that the embed file returns consistent times, which is important for the `304 Not Modified` cache mechanism to work properly. This approach relies on cluster environment variables to ensure all instances use the same configuration.
 
 In addition to directly using environment variables to initialize configurations, you can also choose to parse environment variables into custom configuration objects, and manually override the default global variable values. This approach offers more flexibility for complex configuration needs.
 
@@ -293,6 +315,8 @@ func NewConfigParseDecoder(key, format string, decode func(io.Reader, any) error
 - `key`: The path to the configuration file.
 - `format`: The format of the configuration file (e.g., JSON, YAML, etc.).
 - `decode`: The decoding function responsible for parsing the file content into a specified data structure.
+
+This function parses the file content according to the provided decoding function and stores the result in the passed `Config` object.
 
 The function works by:
 - **Opening the file**: It first uses `os.Open` to open the specified configuration file.
@@ -384,7 +408,8 @@ eudore.name = "eudore"
 eudore.debug = "true"
 ```
 
-Note: The environment variable paths are all lowercase, and the struct needs to specify an `alias` tag for the `Set` method to work.
+> [!WARNING]
+> The environment variable paths are all lowercase, and the struct needs to specify an `alias` tag for the `Set` method to work.
 
 ## NewConfigParseWorkdir
 
@@ -407,7 +432,8 @@ This function is typically used in scenarios where the working directory is spec
 
 For example, if you are running a program in a temporary directory or not in the desired work directory, you can use this function to switch back to the correct working directory.
 
-**Note**: `NewConfigParseWorkdir` is typically used after `NewConfigParseJSON` and may not be able to read configuration files located under the `workdir` if the working directory has already changed.
+> [!WARNING]
+> `NewConfigParseWorkdir` is typically used after `NewConfigParseJSON` and may not be able to read configuration files located under the `workdir` if the working directory has already changed.
 
 ## GetWarp
 
@@ -438,5 +464,3 @@ By default, `Config` does not support specifying types with `Get`. However, `Get
 c := eudore.NewGetWarpWithConfig(eudore.NewConfig(nil))
 c.GetString("name")
 ```
-
-`GetWarp` allows you to convert configuration data into the appropriate type when retrieving it from the `Config`.

@@ -1,98 +1,105 @@
-# http headers
+# HTTP Headers
 
-本文记录自己使用和理解到的headers，参考[MDN](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers)，如有不同看法请发评论。
+本文记录了我在实际使用中遇到的 HTTP headers，并结合[MDN](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers)进行了整理。
 
-方向表示是请求header还是响应header或者两种情况都有，r是请求header，w是响应header，空白就是双向header；作用和解释如果是空白就是我不清楚。
+该表涵盖了 HTTP headers 中常见的部分。随着实际使用中的不断积累，还会不断更新此表。如有任何疑问或补充，请随时留言讨论。
 
-|  Name | 方向 |  作用  | 解释|
-| ------------ | ------------ | ------------ | ------------ |
-| Accept  | r  |  通用 | 请求时告诉服务端可以接受的响应类型,用于协商，服务端会按照顺序和权重返回合适的响应数据类型。|
-| Accept-Charset  |  r |  通用 |同上 客户端接受的字符集。|
-| Accept-Encoding  | r | 通用 | 同上 客户端可以接受的压缩编码。|
-| Accept-Language  | r  | 通用 |同上 客户端接受语言。|
-| Accept-Ranges  | w  | Range| 在Range请求时返回，标识返回类型，通常返回`Accept-Ranges: bytes`。|
-| Accept-Post | w | | 如果请求body的mime类型服务端不支持返回415，如果是post请求返回该header记录允许的mime类型。 |
-| Accept-Patch | w | | 如果请求body的mime类型服务端不支持返回415，如果是patch请求返回该header记录允许的mime类型。 |
-| Access-Control-Allow-Credentials | w  | CORS | 允许浏览器读取response的认证内容。|
-| Access-Control-Allow-Headers | w | CORS | 实际请求中允许携带的首部字段。|
-| Access-Control-Allow-Methods | w | CORS | 实际请求所允许使用的 HTTP 方法。|
-| Access-Control-Allow-Origin | w | CORS | 指定允许请求的源站，一般该响应值为请求的Origin，部分阅览器将不再支持`*`。 |
-| Access-Control-Allow-Private-Network | w | CORS | 响应允许公网站点请求部署在私网的地址。|
-| Access-Control-Expose-Headers | w | CORS | 允许客户端读取响应额外的headers。|
-| Access-Control-Max-Age | w | CORS | preflight请求的结果能够被缓存多久。|
-| Access-Control-Request-Headers | r | CORS | 实际请求需要附加的header。 |
-| Access-Control-Request-Method | r | CORS | 实际请求的方法。 |
-| Access-Control-Request-Private-Network | r | CORS | 当公网站点请求私网地址时发送，防止公网站点嗅探内网地址。|
-| Age  |  w | proxy  | 代理缓存资源时间。  |
-| Allow  | w  | 405  | 在返回405状态码时，记录服务端允许的请求方法。  |
-| Alt-Svc  | w |  http3 | 在客户端发起请求后，服务端使用Alt-Svc header表示自己支持的h3地址和版本。  |
-| Authorization  | r  | auth  | 发送客户端验证信息，未认证或认证失败返回401，然后重新输入认证信息。  |
-| Cache-Control  |   | cache  | 客户端表示是否接受缓存类型，服务端表示如何进行缓存。  |
-| Clear-Site-Data | w | | 服务端返回指令试客户端清理各项缓存数据 |
-| Connection   |   |  通用 | 值为Close表示关闭连接，Keep-Alive表示使用长连接，Upgrade在Upgrade机制使用。  |
-| Content-Disposition | w | 通用 | 响应body的描述，例如文件下载后的文件名称、资源是直接下载还是阅览器打开。 |
-| Content-Encoding  |   |  通用 | 表示body的编码类型，通常出现就是gzip，是响应协商Accept-Encoding的值。  |
-| Content-Language  | | 通用 | 同上 body使用的语言，响应协商Accept-Language。|
-| Content-Length  | | 通用 | 同上 body的长度，在不使用分段传输的长连接才会有此header，记录这个body的长度用于区别下一个请求。|
-| Content-Location  | | 通用 | |
-| Content-Range  | w | Range | 表示Range请求返回的数据是整体的那一段位置。 |
-| Content-Security-Policy  | w | 安全 CSP | CSP的值，也可以设置在html head meta里面，是安全相关阅览器策略，可设置各项安全配置和跳转https。 |
-| Content-Security-Policy-Report-Only | w | 安全 CSP | |
-| Content-Transfer-Encoding | w | | |
-| Content-Type  | | 通用 | 表示body内容的数据类型，例如json、xml、text、html。 |
-| Cookie  | r | Cookie | 请求时发送的Cookie键值对数据。 |
-| Cross-Origin-Embedder-Policy  | w  |   |   |
-| Cross-Origin-Opener-Policy  | w  |   |   |
-| Cross-Origin-Resource-Policy  | w  |   |   |
-| DNT(delete) | r  | chrome  |  chrome里面有一个选项开启后会发送，表示不希望被追踪，作用未知。  |
-| Date  |   | 通用  | 表示请求或响应的创建时间。  |
-| Digest | w | 通用 | 记录请求资源的摘要。 |
-| ETag  | w  | cache  | 相当于响应的hash值，用于下次请求时判断是否内容改变。 |
-| Expect   | r  | 通用  |  发送`Expect: 100-continue`后不会发送body，需要服务端返回100后才会继续发送body，可以让服务端判断是否需要发送body。 |
-| Expect-CT  | w  | 安全 CT  | 服务端返回证书的CT信息。  |
-| Expires   | w  | cache  | 记录缓存的过期时间。  |
-| Forwarded  |  r |  proxy  | 和X-Forwarded-For类似，记录经过的代理ip。  |
-| From | r  |   |  发请求人的联系email。 |
-| Host | r  | 通用  |  http/1.1唯一的必要请求header，记录host值。 |
-| If-Match | r  | cache  | 发送之前请求返回的Etag值，如果服务端匹配资源Etag才会响应。 |
-| If-Modified-Since | r  |  cache | 发送上传请求该资源响应的Last-Modified值，用于服务端判断资源修改时间在此时间之前就返回304，否在返回200和资源。  |
-| If-None-Match | r  |  cache |   发送之前请求返回的Etag值，如果服务端匹配就会返回304，否在返回200和资源。|
-| If-Range | r | cache | range请求和304协商缓存的组合，可以在range时进行304缓存。
-| If-Unmodified-Since | r  | cache  |  判断资源修改时间在此时间之后才会返回200和资源，否在返回412。  |
-| Keep-Alive |   |  通用 | 在`Connection: Keep-Alive`时的keepalive配置信息。  |
-| Last-Event-Id | r | SSE | 记录上次SSE返回的id，在自动重连后恢复连接状态。 |
-| Last-Modified  | w  | cache  | 返回资源最后修改时间。  |
-| Location   | w  |  redirect  | 记录重定向返回的新地址，响应码为：301、302、307、308。  |
-| Origin  | r  | CORS ws  |  表明预检请求或实际请求的源站,以及ws Upgrade时发送客户端地址。 |
-| Pragma(delete) |  | cache | 兼容http/1.0，作用相当于Cache-Contro。 |
-| Proxy-Authenticate  | w  | proxy auth  | 返回代理为认证需要发送认证信息，状态码407，类似www-Authenticate。|
-| Proxy-Authorization  | r  | proxy auth  |  发送代理的验证信息。 |
-| Public-Key-Pins | w | 安全 HPKP | hpkp记录证书的允许的多个hash，hash算法为sha256 sha384 sha512，如果hpkp不匹配阅览器一般会中断请求。 |
-| Range  |  r |  Range  | 表示客户端请求需要服务端返回那一部分数据。  |
-| Referer   |  r |  通用 安全 | 表示发送这个请求的引用地址，http会自动发送，https不会自动发送但是可以设置一个meta后就会自动发送。  |
-| Referrer-Policy  | w  | 安全  | 设置什么情况下发送Referer。  |
-| Retry-After | w | | 指定下一次请求重试的时间点或时间间隔 |
-| Sec-WebSocket-Accept | w | ws | 值为Sec-WebSocket-Key的值加固定字符串"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"然后计算sha1,用于验证ws握手。 |
-| Sec-WebSocket-Key | r | ws | 随机字符串。 |
-| Sec-WebSocket-Protocol | r | ws | ws客户端支持的扩展协议。 |
-| Sec-WebSocket-Version | r | ws | ws协议的版本，通常使用版本为13。 |
-| Server  | w  | 通用  | 表示服务端信息，不要返回详细版本信息防止攻击。  |
-| Server-Timing | w | debug | 返回服务端处理请求的消耗时间，会显示在阅览器network 选中请求 Timing，与链路追踪span相似。|
-| Set-Cookie  | w  | Cookie  | 返回服务端设置的新的Cookie数据。|
-| SourceMap | w | debug | 指定min.js文件的js.map文件，加载js debug信息。|
-| Strict-Transport-Security | w | https | hsts指定多个https证书的hash值用于客户端验证证书，服务端会308重定向跳转到https。 |
-| Trailer  | w  | 通用  | 在分段传输时，Trailer指定在先返回body后再返回那些header。  |
-| Transfer-Encoding  | w | 通用  | 表示跳对跳之间使用的传输编码，与Accept-Encoding类似。  |
-| Upgrade| r | ws | 在Upgrade机制时发送该header，例如利用Upgrade机制握手ws时发送`Upgrade: websocket` header，Upgrade成功则返回101状态码。 |
-| Upgrade-Insecure-Requests  | r | chrome | 将下一个请求发送https协议，在chrome70后出现，如果html mate或header使用CSP响应了这个header，下一个请求会自动变成https，不存在30x重定向的过程。  |
-| User-Agent | r  | 通用  | 记录客户端的信息。  |
-| Vary | w  | 通用  | 表示服务端支持了那个协商的header。  |
-| WWW-Authenticate  | w  | auth  | 表示客户端需要验证或者验证不正确，和401状态码一起出现，然后需要重新输入认证信息。  |
-| X-Content-Type-Options | w | 安全 | 强制要求响应返回Content-Type header，否在body作为text显示。  |
-| X-DNS-Prefetch-Control | w | | 用于启用DNS预读取功能，提前解析dns减少请求时间，作用未知。 |
-| X-Forwarded-For | r | proxy | 与Forwarded作用一样记录经过的代理ip |
-| X-Forwarded-Host | r | proxy | 记录最初的请求的Host值。 |
-| X-Forwarded-Proto | r | proxy | 代理端对端间使用的协议。 |
-| X-Frame-Options | w | 安全 | 是Frame标签嵌套地址策略。  |
-| X-Powered-By | w | 通用 | 通常php可能返回`Powered-By: PHP/5.2.6`，暴露了版本信息可能遭到相关版本bug攻击，需要删除。
-| X-XSS-Protection  | w | 安全 | XSS安全相关。 |
+表格中的“方向”表示该 header 是请求头（r）、响应头（w）还是两者都有，若为空，则表示该 header 适用于双向。
+若某项“作用”或“解释”为空，表示我对此尚不清楚。
+
+| Name								| 方向	| 作用	| 解释																		|
+|-----------------------------------|-------|-------|---------------------------------------------------------------------------|
+| Accept							| r	| 通用		| 请求时告知服务端可接受的响应类型，服务端根据顺序和权重返回合适的数据类型。		|
+| Accept-Charset					| r	| 通用		| 客户端支持的字符集类型。														|
+| Accept-Encoding					| r	| 通用		| 客户端支持的压缩编码方式。													|
+| Accept-Language					| r	| 通用		| 客户端支持的语言类型。														|
+| Accept-Ranges						| w	| Rang		| 在 Range 请求时返回，通常为 `Accept-Ranges: bytes`，标明返回类型。			|
+| Accept-Post						| w	|     		| 在 `POST` 请求时返回允许的 MIME 类型；若服务端不支持返回 415 状态码。			|
+| Accept-Patch						| w	|     		| 在 `PATCH` 请求时返回允许的 MIME 类型；若服务端不支持返回 415 状态码。			|
+| Access-Control-Allow-Credentials	| w	| CORS		| 允许浏览器读取响应中的认证信息。												|
+| Access-Control-Allow-Headers		| w	| CORS		| 允许实际请求中携带的 `Header` 字段。											|
+| Access-Control-Allow-Methods		| w	| CORS		| 允许实际请求中使用的 HTTP 方法。												|
+| Access-Control-Allow-Origin		| w	| CORS		| 指定允许的请求源，一般为请求中的 `Origin`，部分浏览器不支持 `*`。				|
+| Access-Control-Allow-Private-Network	| w  | CORS	| 允许跨域请求访问部署在私网的资源。											|
+| Access-Control-Expose-Headers		| w	| CORS		| 允许客户端访问额外的响应 `Header` 信息。										|
+| Access-Control-Max-Age			| w	| CORS		| 指定 preflight 请求的结果可以缓存多长时间。									|
+| Access-Control-Request-Headers	| r	| CORS		| 请求中需要附带的自定义 `Header` 。											|
+| Access-Control-Request-Method		| r	| CORS		| 实际请求所使用的 HTTP 方法。													|
+| Access-Control-Request-Private-Network	| r  | CORS	| 请求私网资源时，防止公网站点泄漏内网地址。									|
+| Age								| w	| Proxy		| 表示代理缓存的资源时长。														|
+| Allow								| w	| 405		| 当返回 405 状态码时，列出允许的请求方法。										|
+| Alt-Svc							| w	| HTTP/3	| 服务端通过此 `Header` 表示支持的 HTTP/3 地址和版本。							|
+| Authorization						| r	| Auth		| 客户端发送的验证信息。若认证失败或缺失，服务端返回 401 状态码，提示重新认证。		|
+| Cache-Control						|	| Cache		| 客户端和服务端分别控制缓存的策略和类型。										|
+| Clear-Site-Data					| w	|     		| 服务端返回指令，要求客户端清理缓存数据。										|
+| Connection						|	| 通用		| `Close` 表示关闭连接，`Keep-Alive` 表示长连接，`Upgrade` 用于协议升级。		|
+| Content-Disposition				| w	| 通用		| 描述响应体内容，例如文件下载的名称或是否直接显示在浏览器中。						|
+| Content-Encoding					|	| 通用		| 指示响应体的编码类型，常见的如 `gzip`，由 `Accept-Encoding` 协商决定。			|
+| Content-Language					|	| 通用		| 表示响应体使用的语言，通常由 `Accept-Language` 协商。							|
+| Content-Length					|	| 通用		| 表示响应体的长度，适用于非分块传输的长连接。									|
+| Content-Location					|	| 通用		|																			|
+| Content-Range						| w	| Range		| 指示响应体中的一部分数据段。													|
+| Content-Security-Policy			| w	| 安全		| CSP 设置，控制浏览器的安全策略，可限制资源加载和跳转规则。						|
+| Content-Security-Policy-Report-Only	| w	| 安全	| 仅报告 CSP 违规，不采取实际阻止操作。											|
+| Content-Transfer-Encoding			| w	|     		|																			|
+| Content-Type						|	| 通用		| 表示响应体的媒体类型，如 `application/json`，`text/html` 等。					|
+| Cookie							| r	| Cookie	| 请求时携带的 Cookie 数据。													|
+| Cross-Origin-Embedder-Policy		| w	|     		|																			|
+| Cross-Origin-Opener-Policy		| w	|     		|																			|
+| Cross-Origin-Resource-Policy		| w	|     		|																			|
+| DNT (delete)						| r	| Chrome	| 启用 DNT（Do Not Track）后，表示不希望被追踪，具体作用尚不清楚。				|
+| Date								|	| 通用		| 请求或响应的时间戳。															|
+| Digest							| w	| 通用		| 表示请求资源的摘要信息。														|
+| ETag								| w	| Cache		| 响应资源的哈希值，用于客户端校验资源是否改变，避免不必要的下载。					|
+| Expect							| r	| 通用		| 发送 `Expect: 100-continue` 时，等待服务端确认再发送请求体。					|
+| Expect-CT							| w	| 安全		| 服务端返回证书透明度（CT）相关信息。											|
+| Expires							| w	| Cache		| 指定资源缓存的过期时间。														|
+| Forwarded							| r	| Proxy		| 记录经过的代理 IP，类似于 `X-Forwarded-For`。								|
+| From								| r	|     		| 请求发起者的联系邮箱。														|
+| Host								| r	| 通用		| HTTP/1.1 请求中必要的 `Header`，表示请求的目标主机。							|
+| If-Match							| r	| Cache		| 发送与之前请求相同的 ETag 值，服务端只有在 ETag 匹配时才返回资源。				|
+| If-Modified-Since					| r	| Cache		| 发送资源最后修改时间，用于判断资源是否被修改。若未修改则返回 304 状态码。			|
+| If-None-Match						| r	| Cache		| 与 `If-Match` 类似，使用 ETag 校验资源是否变更，若未变更则返回 304 状态码。		|
+| If-Range							| r	| Cache		| 在 Range 请求和 304 缓存机制组合时使用。										|
+| If-Unmodified-Since				| r	| Cache		| 判断资源在指定时间后是否修改，若未修改则返回 412 状态码。						|
+| Keep-Alive						|	| 通用		| 在长连接下设置的 Keep-Alive 配置。											|
+| Last-Event-Id						| r	| SSE		| 用于记录上次 SSE 返回的事件 ID，恢复连接时保持正确的状态。						|
+| Last-Modified						| w	| Cache		| 响应中返回资源的最后修改时间。												|
+| Location							| w	| Redirect	| 用于 HTTP 重定向时，指定新的请求 URL。										|
+| Origin							| r	| CORS/WS	| 指定请求源，特别是 CORS 或 WebSocket 升级请求。								|
+| Pragma (delete)					|	| Cache		| 用于 HTTP/1.0，功能类似于 `Cache-Control`。									|
+| Proxy-Authenticate				| w	| Proxy/Auth	| 在代理服务器需要身份验证时，返回该 `Header` 和 407 状态码。				|
+| Proxy-Authorization				| r	| Proxy/Auth	| 客户端发送的代理验证信息。												|
+| Public-Key-Pins					| w	| 安全/HPKP	| HTTP 公共密钥钉住（HPKP）策略，记录证书的允许的多个hash，防止证书伪造。			|
+| Range								| r	| Range		| 客户端请求服务器返回指定范围的资源。											|
+| Referer							| r	| 安全		| 发起请求的页面地址，若为跨域请求，部分浏览器可能会屏蔽此 `Header`。				|
+| Referrer-Policy					| w	| 安全		| 控制 `Referer` 的发送规则。													|
+| Retry-After						| w	|     		| 表示请求被拒绝后，客户端应该等多久再尝试访问。									|
+| Sec-WebSocket-Accept				| w	| ws		| 值为 `Sec-WebSocket-Key` 加固定字符串 "258EAFA5-E914-47DA-95CA-C5AB0DC85B11" 后计算 SHA1，用于验证 WebSocket 握手。 |
+| Sec-WebSocket-Key					| r	| ws		| 随机字符串。																|
+| Sec-WebSocket-Protocol			| r	| ws		| WebSocket 客户端支持的扩展协议。												|
+| Sec-WebSocket-Version				| r	| ws		| WebSocket 协议的版本，通常为 13。											|
+| Server							| w	| 通用		| 表示服务端信息。建议不要返回详细版本信息以防止攻击。							|
+| Server-Timing						| w	| debug		| 返回服务端处理请求的耗时信息，显示在浏览器 Network 面板 Timing 栏，与链路追踪的 span 类似。|
+| Set-Cookie						| w	| Cookie	| 服务端返回的设置 Cookie 信息。												|
+| SourceMap							| w	| debug		| 指定 `.min.js` 文件对应的 `.js.map` 文件，用于加载 JavaScript 调试信息。		|
+| Strict-Transport-Security			| w	| https		| HSTS 策略，指定多个 HTTPS 证书的哈希值用于客户端验证证书。服务端会通过 308 重定向跳转到 HTTPS。|
+| TE								| r	| 通用		| 指定支持的传输编码方式。														|
+| Timing-Allow-Origin				| w	| CORS		| 跨域请求时允许的 `Timing-Allow-Origin` 值。									|
+| Trailer							| w	| 通用		| 分段传输时，指定在返回主体后再返回的 header 信息。								|
+| Transfer-Encoding					| w	| 通用		| 表示跳对跳之间的传输编码方式，与 `Accept-Encoding` 类似。						|
+| Upgrade							| r	| ws		| 在 Upgrade 机制时发送，例如 WebSocket 握手时使用 `Upgrade: websocket`，成功后返回 101 状态码。|
+| Upgrade-Insecure-Requests			| r	| chrome	| 指示下一个请求使用 HTTPS 协议。Chrome 70 之后支持，如果 CSP 响应了该 header，下一个请求会自动变成 HTTPS，无需 30x 重定向。|
+| User-Agent						| r	| 通用		| 记录客户端信息。																|
+| Vary								| w	| 通用		| 表示服务端支持的协商 header。												|
+| Via								| w	| Proxy		| 指明响应经过的代理服务器信息。												|
+| WWW-Authenticate					| w	| auth		| 表示客户端需要验证，通常与 401 状态码一起返回，用于提示用户输入认证信息。		|
+| X-Content-Type-Options			| w	| 安全		| 强制要求响应返回 `Content-Type` header，防止浏览器对响应内容类型进行转换。		|
+| X-DNS-Prefetch-Control			| w	| 通用		| 启用 DNS 预读取功能，提前解析 DNS 减少请求时间。								|
+| X-Forwarded-For					| r	| Proxy		| 与 `Forwarded` 类似，记录经过的代理 IP。										|
+| X-Forwarded-Host					| r	| Proxy		| 记录最初请求的 Host 值。														|
+| X-Forwarded-Proto					| r	| Proxy		| 记录代理端对端间使用的协议。													|
+| X-Frame-Options					| w	| 安全		| 指定 Frame 嵌套策略，禁止网站被嵌入到 iframe 中，防止点击劫持攻击。				|
+| X-Powered-By						| w	| 通用		| 用于表明后端技术栈，暴露版本信息可能引发安全漏洞攻击，建议删除。					|
+| X-XSS-Protection					| w	| 安全		| 启用浏览器的 XSS 防护功能。													|
+ 

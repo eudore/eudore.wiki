@@ -126,7 +126,8 @@ type ReadCloser interface {
     Close() error
 }
 var rc ReaderClose
-r := rc
+var r Reader
+r = rc
 ```
 
 ReaderClose接口组合了Reader接口，但是r=rc的赋值时还是类型转换了，go使用系统内置的函数执行了类型转换。以前遇到过类似接口组合类型的变量赋值，然后使用pprof和bench测试发现了这一细节，**在接口类型转移时浪费了一些性能**。

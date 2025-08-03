@@ -1,43 +1,46 @@
-# Server-sent events
+## Server-Sent Events (SSE)
 
-服务器发送事件(SSE)，rfc8895。
+**Server-Sent Events (SSE)**（服务器推送事件）是一种基于HTTP协议的单向实时通信技术，允许服务器将数据推送到客户端。
+SSE使得客户端能够从服务器接收实时事件，而不需要频繁地轮询。
+与WebSocket不同，SSE是单向的，只有服务器可以推送数据到客户端，客户端不能主动发送数据到服务器。
 
-SSE（Server-Sent Events）和 WebSocket 都是用于HTTP实现实时通信的技术，但它们有一些重要的区别：
+### SSE vs WebSocket
 
-1. 实现：
-   - SSE 实现使用了HTTP协议，支持http和http2，http3未知(理论可行)。
-   - WebSocket 是一种独立的协议，它建立在 TCP 上，基于`HTTP Upgrade`机制。
+虽然**SSE**和**WebSocket**都用于实现实时通信，但它们有以下几方面的区别：
 
-2. 数据传输方式：
-   - SSE 是单向的，服务器向客户端推送数据，但客户端不能主动向服务器发送数据。
-   - WebSocket 是双向的，客户端和服务器都可以在任何时候发送数据。
+| 特性				| SSE                                   | WebSocket                              |
+|-------------------|---------------------------------------|----------------------------------------|
+| **实现协议**		| 基于HTTP协议，支持HTTP/1和HTTP/2，HTTP/3未知(理论可行)	| 独立协议，基于HTTP/1，使用HTTP `Upgrade`机制    |
+| **数据传输方向**	| 单向传输（从服务器到客户端）				| 双向传输（客户端和服务器均可发送数据）	|
+| **浏览器支持**		| 广泛支持（Chrome、Firefox、Safari等）	| 广泛支持（大部分现代浏览器支持）			|
+| **运维配置**		| 需要代理修改Write超时时间					| 需要反向代理配置Upgrade					|
+| **应用场景**		| 实时通知、股票报价、新闻推送等			| 在线聊天、多人游戏、实时协作等			|
 
-3. 浏览器支持：
-   - SSE 在现代浏览器中得到广泛支持，包括 Chrome、Firefox、Safari 和 Edge。
-   - WebSocket 也在现代浏览器中得到广泛支持，但需要注意一些旧版本浏览器可能不支持或存在限制。
+选择SSE或WebSocket取决于你的应用需求。如果仅需要服务器向客户端发送数据（如实时通知），则SSE通常更为简单和高效；
+如果需要双向通信（如在线聊天、协作编辑），WebSocket则是更合适的选择。
 
-4. 应用场景：
-   - SSE 通常用于单向数据流，例如实时通知、新闻推送、股票市场报价等场景，其中服务器主动向客户端推送数据。
-   - WebSocket 通常用于需要双向通信的应用程序，如在线聊天、协同编辑、在线游戏等，客户端和服务器都需要能够主动发送和接收数据。
+### SSE工作原理
 
-选择 SSE 还是 WebSocket 取决于你的应用需求。如果只需要服务器向客户端推送数据，而客户端不需要向服务器发送数据，SSE 可能更简单和适用。如果需要双向通信或更高级的实时功能，WebSocket 可能更合适。
+SSE通过HTTP**流式响应**将事件数据从服务器推送到客户端。
+浏览器会通过 `EventSource` 对象接收这些数据，并进行相应处理。
+其他HTTP客户端通过流式解析协议Body读取Event数据。
 
-> SSE原理：通过HTTP流式响应，每次返回可以一个Event数据内容，然后客户端接收处理。
+> 原理参考 `Transfer-Encoding` 的实现和作用。
 
-# 数据格式
+### 数据格式
 
-规范中规定了下面这些字段：
-- id 事件 ID，会成为当前`Event`对象的顺序ID，在建立SSE连接请求时，可以附加请求Header `Last-Event-ID`，服务端从lastid开始返回数据。
-- event 标识事件的类型；在浏览器会将消息分发给 `sse.addEventListener('event type',(e)=>{})` 注册的监听器，否正会又 `onmessage` 监听器处理事件。
-- data 消息的数据字段。当 EventSource 接收到多个以 data: 开头的连续行时，会将它们连接起来，在它们之间插入一个换行符，末尾的换行符会被删除。
-- retry 重新连接的等待时间。如果与服务端连接断开，会等待指定时间后自动重新连接，以毫秒为单位指定重新连接的时间。
-- `': '`为前缀表示是一个注释内容，客户端会忽略消息，用于调试或Event详细说明。
-- 空行 一个或多个连续空行表示一个Event的结尾。
+SSE Event的格式是基于文本的，并且遵循以下标准字段：
 
+- **id**：事件ID，通常用于标识事件的顺序。客户端可以通过请求头 `Last-Event-ID` 来告知服务器从哪个ID开始推送事件。
+- **event**：事件的类型，用于区分不同的事件。在浏览器中，事件类型会分发给与之匹配的监听器。
+- **data**：事件的数据内容，服务器推送给客户端的实际数据。多个 `data` 行会被合并为一个事件数据。
+- **retry**：重连时间，指定服务器连接断开后客户端等待的时间（以毫秒为单位）。
+- **注释**：以 `:` 开头的行是注释，客户端会忽略这些行，用于调试或解释。
+- **空行**：多个空行是字段分隔符，多个连续空行表示一个 `Event` 的结束。
 
-以下是一个完整的 SSE 数据格式示例：
+### 示例数据格式
 
-```
+```text
 id: 1
 event: myevent
 data: This is some data
@@ -50,9 +53,11 @@ id: 2
 data: This is a new event
 ```
 
-# 使用Golang简单Event演示
+### Golang SSE示例
 
-```golang
+以下是一个使用Go语言实现SSE响应的简单示例：
+
+```go
 package main
 
 import (
@@ -79,6 +84,7 @@ func NewEvents(events <-chan *Event) http.HandlerFunc {
 		w.Header().Set("Connection", "keep-alive")
 		w.WriteHeader(http.StatusOK)
 		flusher.Flush()
+
 		for event := range events {
 			id++
 			fmt.Fprintf(w, "id: %d\n", id)
@@ -109,31 +115,32 @@ func main() {
 }
 ```
 
-通过`/push`接口会创建4条数据写入给chan；使用`/events`接口从chan获得Event，并按照数据格式将Event写入响应。
+**解释**：
+- `/push`接口用于创建4条事件数据并写入`chan`。
+- `/events`接口从`chan`获取数据并将其格式化为SSE事件返回给客户端。
 
-> 注意：这只是SSE返回数据格式的演示，并不是SSE完整实现，并且chan写入的数据只会发送给一个客户端。
+> [!WARNING]
+> 这个示例演示了如何格式化SSE返回数据，并非SSE的完整实现，且`chan`写入的数据只会发送给一个客户端。
 
-# 使用js客户端连接
+### 使用JS客户端连接SSE
 
-客户端通过监听一个特定的 HTTP 接口来接收 SSE 事件，当服务器端有新数据推送时，会使用这种格式将数据发送到客户端。
-客户端可以通过解析这些数据来处理和显示实时信息。
-通常，浏览器提供了一个 `EventSource` 对象，用于简化 SSE 的处理和使用。
-
-在控制台Network请求中，SSE请求存在EventStream页面可以看到服务端响应的Event。
+客户端通过 `EventSource` 对象来连接SSE服务端，并监听事件。以下是一个JavaScript客户端的例子：
 
 ```js
-	var sse = new EventSource("/events?stream=messages");
-	sse.onmessage = function (e) {
-		console.log(e)
-	}
-	sse.onerror = function (e) {
-		console.log(e)
-	}
-````
+var sse = new EventSource("/events?stream=messages");
+sse.onmessage = function (e) {
+    console.log(e.data);  // 处理事件数据
+};
+sse.onerror = function (e) {
+    console.error("Error:", e);  // 处理错误
+};
+```
 
-# curl连接
+在浏览器的**Network**标签中，你可以看到一个类型为`EventStream`的请求，当服务器推送数据时，浏览器会显示这些事件。
 
-使用命令行发送curl请求也查看SSE响应，在curl中会阻塞响应，每当服务端返回Event时，在命令行就会显示SSE数据格式。
+### 使用curl连接SSE
+
+你也可以使用命令行工具 `curl` 来连接并查看SSE响应：
 
 ```bash
 curl 'http://{{host}}/events?stream=messages' \
@@ -142,3 +149,5 @@ curl 'http://{{host}}/events?stream=messages' \
   -H 'Connection: keep-alive' \
   -H 'Last-Event-ID: 0' 
 ```
+
+在 `curl` 中，响应会被阻塞，直到SSE结束，每当服务器发送一个SSE事件，命令行就会显示对应的数据。

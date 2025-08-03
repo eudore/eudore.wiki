@@ -1,12 +1,15 @@
 # Logger
 
 The `Logger` interface implements structured logging output.
+The main code is defined in [logger.go](https://github.com/eudore/eudore/blob/master/logger.go#L27-L58)
+[loggerformatter.go](https://github.com/eudore/eudore/blob/master/loggerformatter.go)
+and [loggerhandler.go](https://github.com/eudore/eudore/blob/master/loggerhandler.go).
 
 Built-in features:
 - Five levels of formatted log output
 - Structured logging support
-- File and line information output
-- Log handler configuration initialization
+- File and line information support
+- Logging during program initialization
 - Custom log handler hooks
 - Ordered log output in JSON/Text format
 - Fatal log level can stop the application
@@ -38,9 +41,19 @@ type Logger interface {
 }
 ```
 
-The `Logger` interface covers common logging requirements, offering five levels of formatted log output and structured logging support through `WithField` and `WithFields`, which allow easy addition of context to the logs.
+The **Logger** interface, in addition to providing five levels of formatted log output, also includes the following methods and components:
 
-Using `SetLevel` and `GetLevel` to manage log levels provides flexibility in controlling the log content output, which is helpful for adjusting log verbosity in different environments.
+- `WithField` and `WithFields`  
+  Support structured logging, making it easier to add contextual data to log entries for improved readability and traceability.
+
+- `SetLevel` and `GetLevel`  
+  Manage the log level, allowing flexible control over what logs are output. This is useful for adjusting log verbosity across different environments.
+
+- **LoggerEntry**  
+  A struct that holds basic log information, such as log level, timestamp, and message content.
+
+- **LoggerHandler**  
+  Used to implement custom log handling logic.
 
 ## NewLogger
 
@@ -84,14 +97,29 @@ func NewLogger(config *LoggerConfig) Logger {
 
 	return log
 }
+
+func (c *LoggerConfig) getHandlers() []LoggerHandler {
+	hs := c.Handlers
+	hs = append(hs, c.getFormatter()...)
+	hs = append(hs, c.getHooks()...)
+	hs = append(hs, c.getWriters()...)
+	sort.Slice(hs, func(i, j int) bool {
+		return hs[i].HandlerPriority() < hs[j].HandlerPriority()
+	})
+	return hs
+}
 ```
 
-The `NewLogger` function creates a new `Logger` instance by accepting a `LoggerConfig` configuration object. The process includes:
+The `NewLogger` function creates a new `Logger` instance by accepting a `LoggerConfig` configuration object.  
+The process includes:
 - **Configuring defaults**: If no configuration is provided, default values are used.
 - **Initializing log handlers (`LoggerHandler`)**: Suitable handlers are created based on the configuration.
 - **Creating a log pool (`sync.Pool`)**: This improves performance by avoiding frequent creation and destruction of log objects.
 - **Setting log depth (`Depth`)**: Determines the depth of the call stack in the log.
 - **Returning the initialized `loggerStd` instance**.
+
+> [!TIP]
+> The `getHandlers` function includes three types: Formatter, Hook, and Writer, and sorts them by their `HandlerPriority()` in ascending order.
 
 ### Log Output
 
@@ -189,12 +217,15 @@ func (log *loggerStd) WithField(key string, value any) Logger {
 }
 ```
 
-The `WithFields` method directly appends structured key-value data, while `WithField` processes special fields based on the key:
-- `logger=true`: Marks the log entry as a logger and ensures all subsequent logs have this field.
-- `depth=int`: Modifies the depth, adjusting the accuracy of file line information.
-- `time=`: Modifies the time field in the log, useful for logs like initialization or request logs that need specific time formatting.
+The `WithFields` method directly appends structured key-value pairs to the log entry.
+The `WithField` method, however, interprets certain special keys and modifies the log entry accordingly:
 
-# NewLoggerInit
+- `logger=true`: Changes the log entry (`LoggerEntry`) type to `logger`. The entry itself includes some predefined `Fields`, which will be attached to all subsequent log outputs.
+- `depth=int`: Adjusts the call depth (`depth`) used to determine file and line information. This is necessary when the `Logger` is wrapped, and the default depth no longer reflects the correct source location.
+- `depth=enable|disable|stack`: Controls whether to include file, line, and stack trace information in the log.
+- `time=time.Time`: Overrides the timestamp of the log entry. This is useful when logs are timestamped at the beginning of a process but output later—for example, during initialization or at the end of a request to show its start time.
+
+## NewLoggerInit
 
 ```go
 func NewLoggerInit() Logger {
@@ -269,15 +300,20 @@ func main() {
 	app.CancelFunc()
 	app.Run()
 }
+```
+
 output:
+
+```log
 {"time":"2024","level":"INFO","name":"config","func":"main.main","file":".../loggerInit.go:19","message":"config parse start"}
 {"time":"2024","level":"INFO","name":"config","func":"main.main","file":".../loggerInit.go:24","message":"config parse end"}
 {"time":"2024","level":"INFO","message":"eudore app context canceled"}
 ```
 
-This outputs two log entries. The only difference is in the file line numbers, while all other processing remains the same. Additionally, the output differs from the default logger, as it lacks color logging.
+The `Time` field format of the default `Logger` and the new `Logger` is different. `NewLoggerInit` makes all previous log outputs unified to the format of the new `Logger`.
+The only difference in the output logs is the file line number displayed in the log.
 
-With this `Logger` component, logs prior to the creation of the configured logger are processed using the same logging methods.
+Through this `Logger` component, we can let the Logger created based on the configuration process the previous logs, using exactly the same Logger processing method.
 
 ## NewLoggerNull
 
@@ -304,7 +340,7 @@ func NewLoggerWithContext(ctx context.Context) Logger {
 
 In the application, you can use `NewLoggerWithContext` to retrieve the current logger object, making it easier to use globally.
 
-## LoggerHandler
+# LoggerHandler
 
 In the logging system, `LoggerHandler` is responsible for processing log entries and deciding how to output them.
 
@@ -332,7 +368,7 @@ Subsequent sections will discuss various `LoggerHandler` implementations, which 
 
 These `LoggerHandler` instances can be created via `LoggerConfig`, or you can manually create them and pass them to `LoggerConfig`.
 
-## NewLoggerFormatterJSON / NewLoggerFormatterText
+## Formatter
 
 `Formatter` implements log formatting and writes the formatted content to the `Buffer`.
 
@@ -360,6 +396,8 @@ func (c *LoggerConfig) getFormatter() []LoggerHandler {
 	}
 }
 ```
+
+## NewLoggerFormatterJSON / NewLoggerFormatterText
 
 When creating a `LoggerConfig`, it selects the log format based on the configuration and `DefaultLoggerFormatter`.
 
@@ -405,7 +443,24 @@ The default JSON formatting performance is comparable to the standard library, a
 
 `Hook` enables custom log filtering, modification, and statistics functionality.
 
-### NewLoggerHookFatal
+```go
+func (c *LoggerConfig) getHooks() []LoggerHandler {
+	// hook
+	var hooks []LoggerHandler
+	if len(c.HookFilter) > 0 {
+		hooks = append(hooks, NewLoggerHookFilter(c.HookFilter))
+	}
+	if c.HookMeta && c.AsyncSize < 1 {
+		hooks = append(hooks, NewLoggerHookMeta())
+	}
+	if c.HookFatal {
+		hooks = append(hooks, NewLoggerHookFatal(nil))
+	}
+	return hooks
+}
+```
+
+## NewLoggerHookFatal
 
 Normally, the `Logger.Fatal` method will call `os.Exit` or `panic` to stop the application. However, in `eudore.Logger`, most `error` cases can return and be handled normally, so this behavior is disabled by default. You can enable this functionality in the `init` function by modifying `DefaultLoggerHookFatal`.
 
@@ -436,11 +491,20 @@ In the `Mount` method, it tries to fetch `ContextKeyAppCancel` from the `context
 
 Additionally, you can pass a custom callback function directly when manually creating `NewLoggerHookFatal`.
 
-### NewLoggerHookMeta
+## NewLoggerHookFilter
 
-`NewLoggerHookMeta` tracks the number and size of log entries. It can be used to gather log statistics via `LoggerMetadata` when using `middleware.NewMetadataFunc` or Prometheus monitoring.
+`NewLoggerHookFilter` 基于 `FuncCreator` 动态规则创建修改或校验函数，实现日志的修改或过滤功能。
+由于其复杂性，目前处于不稳定的情况，因此不做介绍。
 
-Note: If `NewLoggerWriterAsync` is enabled via `LoggerConfig`, it will not create `NewLoggerHookMeta` because `WriterAsync` includes the contents of `NewLoggerHookMeta`, avoiding redundancy.
+## NewLoggerHookMeta
+
+`NewLoggerHookMeta` implements functionality for tracking the number and size of log entries.
+You can retrieve its statistics via the `Metadata` method on the `Logger`.
+
+This hook can be enabled to collect logging data when using `middleware.NewMetadataFunc` or integrating with `Prometheus` monitoring.
+
+> [!WARNING]
+> If `NewLoggerWriterAsync` is enabled via `LoggerConfig`, it will not create `NewLoggerHookMeta` because `WriterAsync` includes the contents of `NewLoggerHookMeta`, avoiding redundancy.
 
 ```go
 	if c.HookMeta && c.AsyncSize < 1 {
@@ -481,7 +545,11 @@ func main() {
 	app.CancelFunc()
 	app.Run()
 }
+```
+
 output:
+
+```log
 {"time":"2024-11-28 18:43:35.050","level":"INFO","name":"config","message":"config parse end"}
 {"time":"2024-11-28 18:43:35.050","level":"INFO","meta":{"health":true,"name":"eudore.loggerStd","count":[0,1,0,0,0,0],"size":96,"sizeFormat":"96 B"}}
 {"time":"2024-11-28 18:43:35.050","level":"INFO","message":"eudore app context canceled"}
@@ -533,7 +601,9 @@ func (c *LoggerConfig) getWriters() []LoggerHandler {
 
 When creating `LoggerHandler` in `LoggerConfig`, it first initializes standard stream and file writers. If asynchronous logging (`Async`) is enabled, both writers are placed inside `WriterAsync` to handle log output asynchronously.
 
-### NewLoggerWriterAsync
+## NewLoggerWriterAsync
+
+TODO
 
 `WriterAsync` implements asynchronous logging output. When asynchronous logging is enabled, logs are queued via `chan` and written by the specified `Writer`.
 
@@ -582,7 +652,7 @@ func (w *loggerWriterAsync) Mount(ctx context.Context) {
 
 During asynchronous logging, `LoggerEntry` is copied to ensure data is not reused or modified. The logs are first attempted to be written to the queue; if the queue is full, the log is retried. If the retry times out, the log is discarded and counted.
 
-### NewLoggerWriterStdout
+## NewLoggerWriterStdout
 
 `WriterStdout` implements logging to the standard output stream (`os.Stdout`). If colored output is enabled, the log level will be displayed in color.
 
@@ -650,7 +720,7 @@ func init() {
 
 Then set `DefaultLoggerWriterStdoutColor` to `true` to enable it.
 
-### NewLoggerWriterFile / NewLoggerWriterRotate
+## NewLoggerWriterFile / NewLoggerWriterRotate
 
 `WriterFile` and `WriterRotate` are both used to write logs to files, with the difference being whether log rotation is enabled.
 

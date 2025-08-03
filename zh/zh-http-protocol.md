@@ -1,13 +1,13 @@
 # HTTP 协议
 
-**学习 HTTP 协议最有效的方式是通过抓包，具体抓包方法请参考[tools部分](#tools)。**
+**学习 HTTP 协议最有效的方式是通过抓包，具体抓包方法请参考 [tools部分](#tools)。**
 
 HTTP 请求遵循问答模式，即发送请求后会返回一个对应的响应。本篇主要讲解 HTTP 的基础概念，关于具体实现细节可参考 [HTTP 细节][http-server-detail]。
 
 详细协议说明可查阅 RFC 2616 以及其后续更新：
 
 - [RFC 2616](https://tools.ietf.org/html/rfc2616)
-- [中文 PDF](../resource/pdf/rfc-2616-hypertext-transfer-protocol-chinese.pdf)
+- [中文 PDF 下载](../resource/pdf/rfc-2616-hypertext-transfer-protocol-chinese.pdf)
 
 ## HTTP 协议版本演变
 
@@ -30,7 +30,7 @@ HTTP 请求报文包含三部分：请求行、请求头和请求正文。
 
 ### 请求示例（GET 请求）
 
-```
+```bash
 GET / HTTP/1.1
 User-Agent: curl/7.29.0
 Host: www.example.com
@@ -43,7 +43,7 @@ Accept: */*
 
 ### 请求示例（POST 请求）
 
-```
+```bash
 POST / HTTP/1.1
 User-Agent: curl/7.29.0
 Host: www.example.com
@@ -62,7 +62,7 @@ HTTP 响应报文由三部分组成：状态行、响应头和响应正文。
 
 ### 响应示例
 
-```
+```bash
 HTTP/1.1 302 Moved Temporarily
 Server: example
 Date: Sun, 27 Jan 2019 08:50:13 GMT
@@ -103,23 +103,23 @@ HTTP 协议经历了多个版本的演变：
 
 ## HTTP 方法
 
-HTTP/1.1 支持以下常用方法：`OPTIONS`、`GET`、`HEAD`、`POST`、`PUT`、`DELETE`、`TRACE`、`CONNECT`，详细定义见 [RFC2616](https://tools.ietf.org/html/rfc2616)。
+HTTP/1.1 支持以下常用方法：`GET`、`HEAD`、`POST`、`PUT`、`DELETE`、`PATCH`、`OPTIONS`、`CONNECT`、`TRACE`，详细定义见 [RFC2616](https://tools.ietf.org/html/rfc2616)。
 
 WebDAV 协议扩展了额外的自定义方法，如：`COPY`、`MOVE`、`MKCOL`、`PROPPATCH`、`PROPFIND`、`LOCK`、`UNLOCK`。
 
 ### 常见 HTTP 方法及其特性
 
-在RESTful api风格中，主要区分是安全性和幂等性，使用GET查询 POST创建 PUT修改 DELETE删除操作RESTful资源对象。
+在RESTful API风格中，主要区分是安全性和幂等性，使用GET查询 POST创建 PUT修改 DELETE删除操作RESTful资源对象。
 
 | HTTP Method | 幂等性 | 安全性 |
 | ----------- | ------- | ------ |
-| `OPTIONS`   | 是      | 是     |
 | `GET`       | 是      | 是     |
 | `HEAD`      | 是      | 是     |
 | `PUT`       | 是      | 否     |
 | `POST`      | 否      | 否     |
 | `DELETE`    | 是      | 否     |
 | `PATCH`     | 否      | 否     |
+| `OPTIONS`   | 是      | 是     |
 
 - **安全方法**：不修改资源的 HTTP 方法（如 GET 和 HEAD）。
 - **幂等方法**：无论调用多少次，结果都相同（如 GET、PUT 和 DELETE）。
@@ -145,7 +145,7 @@ HTTP 头部包含关于请求或响应的附加信息，如内容类型、缓存
 
 [Client 链接](https://github.com/eudore/eudore/tree/e8c1fd0a0563cdc0e5e40ca732e5f268eed33bc2/_example/otherHttpClient.go)
 
-[Server 链接](https://github.com/eudore/eudore/tree/e8c1fd0a0563cdc0e5e40ca732e5f268eed33bc2/_example/otherHttpSerer.go)
+[Server 链接](https://github.com/eudore/eudore/tree/e8c1fd0a0563cdc0e5e40ca732e5f268eed33bc2/_example/otherHttpServer.go)
 
 ## 使用工具调试 HTTP
 
@@ -207,10 +207,10 @@ GET / HTTP/1.1
 Host: example.com
 ```
 
+创建一个简单请求，然后输出两次换行就可以看到结果。
+
 [http-server-detail]: ../zh-http-server-detail
 [rfc2616]: https://tools.ietf.org/html/rfc2616
 [rfc2616cn]: ../resource/pdf/rfc-2616-hypertext-transfer-protocol-chinese.pdf
 [http-status]: ../zh-http-status
 [http-headers]: ../zh-http-headers
-
-## 参考文档

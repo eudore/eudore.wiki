@@ -1,12 +1,14 @@
-# Logger
+# Eudore Logger
 
-`Logger` 接口实现结构体化日志输出。
+`Logger` 接口实现结构体化日志输出，本部内容主要定义在 [logger.go](https://github.com/eudore/eudore/blob/master/logger.go#L27-L58) 
+[loggerformatter.go](https://github.com/eudore/eudore/blob/master/loggerformatter.go)
+[loggerhandler.go](https://github.com/eudore/eudore/blob/master/loggerhandler.go)。
 
 内置实现这些功能：
 - 五级日志格式化输出
 - 结构化日志支持
-- 文件行信息输出
-- 初始化日志处理配置
+- 文件行信息支持
+- 初始化日志处理
 - 自定义日志处理 Hook
 - JSON/Text 格式的有序日志输出
 - Fatal日志等级可停止应用
@@ -19,6 +21,7 @@
 - 日志文件滚动软连接
 - 日志文件清理
 
+接口定义：
 ```go
 type Logger interface {
 	Debug(args ...any)
@@ -38,12 +41,15 @@ type Logger interface {
 }
 ```
 
-
-这个`Logger` 接口涵盖了常见的日志记录需求，提供五级日志格式化输出，
-和通过 `WithField` 和 `WithFields` 支持了结构化日志，可以方便地为日志信息添加上下文。
-
-使用 `SetLevel` 和 `GetLevel` 管理日志级别，可以灵活控制输出的日志内容，
-有助于在不同的环境下调整日志的详细程度。
+**Logger** 接口除了提供五级日志格式化输出方法，还包含以下方法和组件：
+- `WithField` 和 `WithFields`  
+  支持结构化日志，方便为日志信息添加上下文数据，使日志内容更具可读性和关联性。
+- `SetLevel` 和 `GetLevel`  
+  管理日志级别，可以灵活控制输出的日志内容，有助于在不同的环境下调整日志的详细程度。
+- **LoggerEntry**  
+  结构体用于保存日志的基本信息，例如日志级别、时间戳和消息内容。
+- **LoggerHandler**  
+  用于实现自定义的日志处理逻辑。  
 
 ## NewLogger
 
@@ -87,15 +93,29 @@ func NewLogger(config *LoggerConfig) Logger {
 
 	return log
 }
+
+func (c *LoggerConfig) getHandlers() []LoggerHandler {
+	hs := c.Handlers
+	hs = append(hs, c.getFormatter()...)
+	hs = append(hs, c.getHooks()...)
+	hs = append(hs, c.getWriters()...)
+	sort.Slice(hs, func(i, j int) bool {
+		return hs[i].HandlerPriority() < hs[j].HandlerPriority()
+	})
+	return hs
+}
 ```
 
-`NewLogger` 函数通过接受一个 `LoggerConfig` 配置对象，创建一个新的 `Logger` 实例。
+`NewLogger` 函数通过接受一个 `LoggerConfig` 配置对象，创建一个新的 `Logger` 实例。  
 具体步骤包括：
 - 配置默认值：如果没有提供配置，则使用默认值。
 - 初始化日志处理器（`LoggerHandler`）：根据配置生成适合的处理器。
 - 创建日志池（`sync.Pool`）：提高性能，避免日志对象的频繁创建和销毁。
 - 初始化日志深度（`Depth`）：决定日志信息中调用栈的深度。
 - 返回初始化完成的 `loggerStd` 实例。
+
+> [!TIP]
+> 其中 `getHandlers` 包含 Formatter Hook Writer三类，并按照 `HandlerPriority()` 进行优先级排序。
 
 ### 日志输出
 
@@ -141,7 +161,7 @@ func (log *loggerStd) handler() {
 ```
 
 在`Debug` `Info`等日志输出方法中，
-`Debug` 和 `Info` 方法实际上只是调用了 `format` 方法，
+`Debug` 和 `Info` 方法实际上都是调用了 `format` 方法，
 传递不同的日志级别（`LoggerDebug` 和 `LoggerInfo`）以及日志内容。
 
 `format` 方法完成以下工作：
@@ -201,10 +221,9 @@ func (log *loggerStd) WithField(key string, value any) Logger {
 - `logger=true` 将日志条目(`LoggerEntry`)修改成`logger`，条目本身代有部分Fields数据，这样后续日志都会带有这部分Field。
 - `depth=int` 修改深度(`depth`)，调整文件行信息的准确性，如果对`Logger`额外进行包装，这样depth获取文件行信息不再准确需要修正。
 - `depth=enable|disable|stack` 调整是否记录文件行和调用栈。
-- `time=` 修改日志Time字段，部分日志是先记录时间再输出，这样就需要去修改time，
-例如初始化日志和访问日志（结束时输出开始时刻时间）。
+- `time=time.Time` 修改日志Time字段，部分日志是先记录时间再输出，这样就需要去修改 time，例如初始化日志和访问日志（结束时输出开始时刻时间）。
 
-# NewLoggerInit
+## NewLoggerInit
 
 ```go
 func NewLoggerInit() Logger {
@@ -276,6 +295,7 @@ func main() {
 	app.WithField("depth", "enable").WithField("name", "config").Info("config parse start")
 	app.SetValue(eudore.ContextKeyLogger, eudore.NewLogger(&eudore.LoggerConfig{
 		Stdout:     true,
+		StdColor:   true,
 		TimeFormat: "2006",
 	}))
 	app.WithField("depth", "enable").WithField("name", "config").Info("config parse end")
@@ -283,15 +303,20 @@ func main() {
 	app.CancelFunc()
 	app.Run()
 }
+```
+
 ouput:
+
+```log
 {"time":"2024","level":"INFO","name":"config","func":"main.main","file":".../loggerInit.go:19","message":"config parse start"}
 {"time":"2024","level":"INFO","name":"config","func":"main.main","file":".../loggerInit.go:24","message":"config parse end"}
 {"time":"2024","level":"INFO","message":"eudore app context canceled"}
 ```
 
-这样输出两行日志，仅文件行号存在区别，其他处理一样；同时和默认Logger也区别没有彩色日志。
+默认 `Logger` 和新 `Logger` 的 `Time` 字段格式不同，`NewLoggerInit` 使之前的日志输出都会统一为新 `Logger` 的格式。
+输出的日志唯一的区别是日志中显示的文件行号不同。
 
-通过这个`Logger`组件，我们可以让基于配置创建的Logger之前的日志，使用完全一样的Logger处理方法。
+通过这个`Logger`组件，我们可以让基于配置创建的Logger处理之前的日志，使用完全一样的Logger处理方法。
 
 ## NewLoggerNull
 
@@ -320,7 +345,7 @@ func NewLoggerWithContext(ctx context.Context) Logger {
 
 在应用中，我们可以通过 `NewLoggerWithContext` 获取当前的日志对象，方便全局使用。
 
-## LoggerHandler
+# LoggerHandler
 
 在日志系统中，`LoggerHandler` 的作用是处理日志条目并决定其如何输出。
 
@@ -348,11 +373,11 @@ type LoggerEntry struct {
 }
 ```
 
-后续内容将介绍各种LoggerHandler的实现，大致分为`Formatter`、`Hook`、`Writer`三类。
+后续内容将介绍各种 `LoggerHandler` 的实现，大致分为`Formatter`、`Hook`、`Writer`三类。
 
 这些`LoggerHandler`可以通过`LoggerConfig`创建，也可以手动创建后传递给`LoggerConfig`。
 
-## NewLoggerFormatterJSON / NewLoggerFormatterText
+## Formatter
 
 `Formatter` 实现格式化日志写入`Buffer`。
 
@@ -380,6 +405,8 @@ func (c *LoggerConfig) getFormatter() []LoggerHandler {
 	}
 }
 ```
+
+## NewLoggerFormatterJSON / NewLoggerFormatterText
 
 `LoggerConfig` 创建 `Formatter` 时，根据配置和 `DefaultLoggerFormatter` 选择日志格式。
 
@@ -424,18 +451,35 @@ func (h *loggerFormatterText) HandlerEntry(entry *LoggerEntry) {
 在 JSON 格式中，拼接顺序和 `Vals` 格式方法不同。
 
 默认 JSON 格式化的性能与标准库相当，对于标准 JSON 不支持的类型会输出数据地址。
-如果需要重新实现 `FormatterJSON` 来更换 JSON 实现，只需修改 `formatJSON` 方法即可。
+如果需要可以重新实现 `FormatterJSON` 来更换 JSON 实现，只需替换 `formatJSON` 方法即可。
 
 ## Hook
 
 Hook实现自定义日志过滤、修改、统计等功能。
 
-### NewLoggerHookFatal
+```go
+func (c *LoggerConfig) getHooks() []LoggerHandler {
+	// hook
+	var hooks []LoggerHandler
+	if len(c.HookFilter) > 0 {
+		hooks = append(hooks, NewLoggerHookFilter(c.HookFilter))
+	}
+	if c.HookMeta && c.AsyncSize < 1 {
+		hooks = append(hooks, NewLoggerHookMeta())
+	}
+	if c.HookFatal {
+		hooks = append(hooks, NewLoggerHookFatal(nil))
+	}
+	return hooks
+}
+```
 
-通常在一般日志的 `Logger.Fatal` 会调用`os.Exit` 或 `panic`方法结束应用。
+## NewLoggerHookFatal
+
+通常在一般日志库的 `Logger.Fatal` 会调用`os.Exit` 或 `panic`方法结束应用。
 
 但是在`eudore.Logger`中，多数`error`可以正常返回并处理，因此默认情况下会关闭该行为。
-可以在 `init` 函数中通过修改 `DefaultLoggerHookFatal` 来启用此功能。
+可以设置 `LoggerConfig.HookFatal = true`或在 `init` 函数中通过修改 `DefaultLoggerHookFatal` 来启用此功能。
 
 ```go
 func (h *loggerHookFatal) HandlerEntry(entry *LoggerEntry) {
@@ -458,28 +502,28 @@ func (h *loggerHookFatal) Mount(ctx context.Context) {
 }
 ```
 
-在 `Mount` 方法中，会尝试从 `context.Context` 获取 `ContextKeyAppCancel，并将其用作关闭应用的回调函数。`
+在 `Mount` 方法中，会尝试从 `context.Context` 获取 `ContextKeyAppCancel`，并将其用作关闭应用的回调函数。
 
 此外，你也可以在手动创建 `NewLoggerHookFatal` 时，直接传递自定义的回调函数。
 
-### NewLoggerHookFilter
+## NewLoggerHookFilter
 
 `NewLoggerHookFilter` 基于 `FuncCreator` 动态规则创建修改或校验函数，实现日志的修改或过滤功能。
 由于其复杂性，目前处于不稳定的情况，因此不做介绍。
 
-### NewLoggerHookMeta
+## NewLoggerHookMeta
 
 `NewLoggerHookMeta` 实现了统计日志数量和大小的功能，可以通过 `Logger` 获取其 `Metadata` 来获取相关统计数据。
 
-在使用 `middleware.NewMetadataFunc` 或 `Prometheus` 监控时，可以启用此 `Hook` 来收集数据。
+在使用 `middleware.NewMetadataFunc` 或 `Prometheus` 监控时，可以启用此 `Hook` 来收集日志数据。
 
-注意：如果通过 `LoggerConfig` 启用 `NewLoggerWriterAsync`，则不会创建 `NewLoggerHookMeta`，
-因为 `WriterAsync` 会自带 `NewLoggerHookMeta` 的内容，避免重复启用并禁用。
+> [!WARNING]
+> 如果通过 `LoggerConfig` 启用 `NewLoggerWriterAsync`，则不会创建 `NewLoggerHookMeta`，因为 `WriterAsync` 会自带 `NewLoggerHookMeta` 的内容，避免重复启用并禁用。
 
 ```go
-	if c.HookMeta && c.AsyncSize < 1 {
-		hooks = append(hooks, NewLoggerHookMeta())
-	}
+if c.HookMeta && c.AsyncSize < 1 {
+	hooks = append(hooks, NewLoggerHookMeta())
+}
 
 func (h *loggerHookMeta) HandlerEntry(entry *LoggerEntry) {
 	atomic.AddUint64(&h.Size, uint64(len(entry.Buffer))) // 累加日志大小
@@ -515,7 +559,11 @@ func main() {
 	app.CancelFunc()
 	app.Run()
 }
+```
+
 ouput:
+
+```log
 {"time":"2024-11-28 18:43:35.050","level":"INFO","name":"config","message":"config parse end"}
 {"time":"2024-11-28 18:43:35.050","level":"INFO","meta":{"health":true,"name":"eudore.loggerStd","count":[0,1,0,0,0,0],"size":96,"sizeFormat":"96 B"}}
 {"time":"2024-11-28 18:43:35.050","level":"INFO","message":"eudore app context canceled"}
@@ -568,10 +616,24 @@ func (c *LoggerConfig) getWriters() []LoggerHandler {
 在 `LoggerConfig` 创建 `LoggerHandler` 时，首先会初始化标准流和文件写入的 `Writer`。
 如果启用了异步日志（`Async`），则将这两个 `Writer` 放入 `WriterAsync` 中，由异步机制处理日志输出。
 
-### NewLoggerWriterAsync
+## NewLoggerWriterAsync
 
-`WriterAsync` 实现了日志的异步输出。当启用异步时，
-日志会先通过 `chan` 队列进入，并由指定的 `Writer` 执行输出。
+`WriterAsync` 实现了日志的异步输出,主要用于:
+
+1. 提升性能 - 避免日志 IO 阻塞主业务逻辑
+2. 保护系统 - 当日志写入出现问题时,通过超时机制避免完全阻塞
+
+关键特性:
+- 使用 chan 实现异步队列
+- 支持两次写入尝试,避免日志丢失
+- 超时保护机制,避免完全阻塞
+- 统计丢弃的日志数量
+- 支持优雅关闭
+
+使用建议:
+- 对性能要求高的场景建议开启
+- AsyncSize 建议设置合理的缓冲区大小
+- AsyncTimeout 建议设置适当的超时时间
 
 ```go
 func (w *loggerWriterAsync) HandlerEntry(entry *LoggerEntry) {
@@ -616,7 +678,8 @@ func (w *loggerWriterAsync) Mount(ctx context.Context) {
 }
 ```
 
-在异步写入过程中，`LoggerEntry` 会被复制以保证数据不会被复用和修改。
+在异步写入过程中，`LoggerEntry` 会被复制部分以保证数据不会被复用和修改，如果需要复制其他数据，请复制并修改这个 `LoggerHandler`。
+
 通过 `chan` 实现两次写入尝试，若第一次无法写入，则等待超时再尝试一次。
 如果超时日志会丢弃，并由 `HookMeta` 统计丢失的日志条数。
 
@@ -624,7 +687,7 @@ func (w *loggerWriterAsync) Mount(ctx context.Context) {
 启用 `WriterAsync` 后，若 `chan` 缓冲区已满，正常逻辑会被暂时阻塞，直到 `chan` 有空余空间；
 阻塞超时后会丢弃日志，避免完全锁死应用。
 
-### NewLoggerWriterStdout
+## NewLoggerWriterStdout
 
 `WriterStdout` 实现了日志输出到标准输出流（`os.Stdout`）。
 如果启用彩色输出，日志级别会以彩色显示。
@@ -667,11 +730,11 @@ func (w *loggerWriterStdoutColor) HandlerEntry(entry *LoggerEntry) {
 `Formatter` 和 `Writer` 是分离的，因此输出的日志内容在 `Buffer` 不会直接携带颜色，
 可以直接将日志写入到文件或其他地方。
 
-在某些场景下，如果程序在后台运行并且终端不支持彩色输出，`Stdout` 输出会被禁用。
-例如，使用 `daemon` 包时，设置了 `EnvEudoreDaemonEnable` 环境变量，
+在某些场景下，如果程序在**后台运行或终端不支持标准输出流**，`Stdout` 输出会被禁用。
+例如，使用 `daemon` 包时后台启动的程序，设置了 `EnvEudoreDaemonEnable` 环境变量，
 `LoggerConfig.getWriters` 会禁用标准流输出。
 
-如果终端不支持彩色输出，`DefaultLoggerWriterStdoutColor` 会被设置为 false。
+如果**终端不支持彩色输出**，`DefaultLoggerWriterStdoutColor` 会被设置为 false。
 例如，Windows 终端就不支持彩色输出。
 通过 `DefaultLoggerWriterStdoutColor = os.Getenv("TERM") != ""` 判断。
 
@@ -702,11 +765,11 @@ func init() {
 
 然后将 `DefaultLoggerWriterStdoutColor` 设置 `true` 启用。
 
-### NewLoggerWriterFile / NewLoggerWriterRotate
+## NewLoggerWriterFile / NewLoggerWriterRotate
 
 `WriterFile` 和 `WriterRotate` 都用于将日志写入到文件，区别在于是否启用了日志滚动功能。
 
-如果文件大小超过限制，或文件路径中包含日期关键字，日志会自动滚动。
+如果**文件大小超过限制**，或文件**路径中包含日期关键字**，会使用 `WriterRotate` 自动滚动日志。  
 日期关键字包括："hh", "dd", "mm", "yyyy"，使用全局变量 `DefaultLoggerWriterRotateDataKeys` 定义。
 
 ```go
@@ -729,4 +792,4 @@ func NewLoggerWriterRotate(name string, maxsize uint64, hooks ...func(string, st
 }
 ```
 
-在日志滚动时，支持传入 `hooks` 参数，用于在每次滚动时执行特定操作，如创建软连接、扫描和清理旧日志文件等。
+在日志滚动时，支持传入 `hooks` 参数，用于在每次滚动时执行特定操作，如创建软连接、扫描、压缩文件和清理旧日志文件等。

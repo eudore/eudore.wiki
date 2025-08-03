@@ -1,5 +1,5 @@
 
-本文档记录go web从http协议到框架相关内容，从[eudore.wiki](https://github.com/eudore/eudore/wiki)同步。
+This document records Go Web's content from HTTP protocol to framework, synchronized from [eudore.wiki](https://github.com/eudore/eudore/wiki).
 
 - [English](./en-README)
 - [中文](./zh-README)
@@ -7,7 +7,7 @@
 	- [http headers](en-http-headers)
 	- [http status](en-http-status)
 - Eudore
-  - [ ] [eudore frame](en-eudore-frame)
+	- [ ] [eudore frame](en-eudore-frame)
 	- [eudore app](en-eudore-app)
 	- [eudore logger](en-eudore-logger)
 	- [eudore config](en-eudore-config)
@@ -19,8 +19,3 @@
 	- [eudore controller](en-eudore-controller)
 	- [eudore middleware](en-eudore-middleware)
 	- [eudore radix](en-eudore-radix)
-- Golang
-	- [golang type convert](en-golang-type-convert)
-	- [golang signal](en-golang-signal)
-	- [golang aciton](en-golang-aciton)
-	- [golang deploy](en-golang-deploy)

@@ -82,7 +82,7 @@ Expires: Wed, 21 Oct 2015 07:28:00 GMT\r\n
 
 Trailer不能发送Content-Encoding、Content-Type、Content-Range、Trailer等header。
 
-但是4大阅览器内核的阅览器均不支持Trailer特性。
+但是4大浏览器内核(不算IE)的浏览器均不支持Trailer特性。
 
 ### Buffer
 
@@ -139,7 +139,7 @@ func(w http.ResponseWriter, r *http.Request) {
 
 返回30x状态和Location header，状态码表示重定向类型，而Location里面记录了重定向地址。
 
-304没有Location header，304含义是请求数据没有变化，使用缓冲数据。
+304没有Location header，304含义是请求数据没有变化，使用缓存数据。
 
 ## http gzip压缩
 
@@ -159,11 +159,10 @@ gzip是内容编码，重写Write方法封装一层gzip.Writer，将原始数据
 
 ## http2握手过程
 
-h2握手利用了tls的ALPN或NPN机制，如果想ws那样的握手就是h2c，基于http实现的http2，不是基于https。
+tls配置有一项NextProtos属性，用于tls的ALPN扩展，如果值是h2，在tls握手时就可以完成h2握手，
+客户端在tls握手时，发现APLPN扩展的值是h2，就自动服务端支持h2，然后客户端发送固定的请求行`PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`，服务端解析到就将http Connn转换成http2 Conn，然后按照h2协议开始操作链接。
 
-tls配置有一项NextProtos属性，用于tls的ALPN扩展，如果值是h2，在tls握手时就可以完成h2握手，客户端在tls握手时，发现APLPN扩展的值是h2，就自动服务端支持h2，然后客户端发送固定的请求行`PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`，服务端解析到就将http Connn转换成http2 Conn，然后安装h2协议开始操作链接。
-
-# 隧道代理 
+## 隧道代理 
 
 `http_proxy=http://127.0.0.1:8088/ https_proxy=http://127.0.0.1:8088/ curl -I -XGET http://qq.com`
 
@@ -180,7 +179,7 @@ Accept: */*
 Proxy-Connection: Keep-Alive
 ```
 
-# Cache 
+## Cache 
 
 使用http协议响应header `Cache-Control`控制缓存策略，具有4种值。
 - no-store  不使用缓存
@@ -190,8 +189,8 @@ Proxy-Connection: Keep-Alive
 
 除此之外，还可以设置options，例如：`max-age=31536000`，设置缓存时间，在一定时间内不会向服务端发送请求。
 
-# Basic Auth
+## Basic Auth
 
 服务端收到请求后，会拿取请求header `Authorization`,值一般为Basic+空格+base64用户密码 例如`Basic ZXVkb3JlOnBhc3M=`，解析base64拿到用户密码eudore:pass并验证。
 
-如果验证失败返回401和header `Www-Authenticate`,阅览器收到这个响应就会弹出系统输入框输入密码。
+如果验证失败返回401和header `Www-Authenticate`,浏览器收到这个响应就会弹出系统输入框输入密码。

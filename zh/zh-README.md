@@ -15,7 +15,7 @@
 	- [http security](zh-http-security)
 	- [ ] [http storage](zh-http-storage)
 	- [http body data](zh-http-body-data)
-	- [ ] [http authorization]
+	- [http authorization]
 	- [ ] [http server detail](zh-http-server-detail)
 - net/http library
 	- [nethttp request](zh-nethttp-request)
@@ -25,8 +25,8 @@
 	- [nethttp server source](zh-nethttp-server-source)
 	- [nethttp server simple]
 	- [nethttp server http2](zh-nethttp-http2)
-	- [nethttp file system](zh-nethttp-file-system)
-	- [nethttp proxy](zh-nethttp-proxy)
+	- [nethttp file system]
+	- [nethttp proxy]
 - Eudore
 	- [ ] [eudore frame](zh-eudore-frame)
 	- [eudore app](zh-eudore-app)
@@ -47,6 +47,6 @@
 	- [golang signal](zh-golang-signal)
 	- [golang reflect]
 	- [golang slice]
-	- [golang aciton](zh-golang-aciton)
-	- [golang deploy](zh-golang-deploy)
+	- [ ] [golang aciton](zh-golang-aciton)
+	- [ ] [golang deploy](zh-golang-deploy)
  	- golang notify
